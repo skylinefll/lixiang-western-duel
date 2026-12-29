@@ -1,7 +1,7 @@
-import { assetURL } from './resources.mjs';
+import { assetURL } from './resources.mjs?v=1.9.0';
 // Original non-musical toy pops, chimes and short air noise. No music recordings.
 export class Sound {
-  constructor() { this.muted = false; this.ctx = null; this.ambient = new Audio(assetURL('assets/wind.wav')); this.ambient.loop = true; this.ambient.volume = 0.2; }
+  constructor() { this.muted = false; this.ctx = null; this.ambient = new Audio(); this.ambient.preload = 'none'; this.ambient.src = assetURL('assets/wind.wav'); this.ambient.loop = true; this.ambient.volume = 0.2; }
   unlock() {
     try { this.ctx ||= new (window.AudioContext || window.webkitAudioContext)(); this.ctx.resume().catch(() => {}); } catch {}
   }

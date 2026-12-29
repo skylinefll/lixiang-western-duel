@@ -1,10 +1,10 @@
 {
-  "version": "1.8.1",
+  "version": "1.9.0",
   "author": "无聊的风铃",
   "budgetBytes": 20000000,
-  "webRuntimeBytes": 7781132,
-  "standaloneHtmlBytes": 10423784,
-  "completeReleaseBytes": 18216684,
+  "webRuntimeBytes": 7796053,
+  "standaloneHtmlBytes": 10474004,
+  "completeReleaseBytes": 18282452,
   "underBudget": true,
   "files": [
     "index.html",
@@ -13,6 +13,7 @@
     "assets/OFL.txt",
     "assets/manifest.json",
     "src/resources.mjs",
+    "src/loading.mjs",
     "src/catalog.mjs",
     "src/dodge-director.mjs",
     "src/players.mjs",

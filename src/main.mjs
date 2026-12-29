@@ -1,17 +1,18 @@
-import { Duel, SCENES } from './duel.mjs';
-import { CinematicRenderer } from './cinematics.mjs';
-import { AudioSystem, DEFAULT_MUSIC_VOLUME, musicVolumeFromSave } from './audio-system.mjs';
-import { assetURL } from './resources.mjs';
-import { presentation, REVEAL_DELAY } from './presentation.mjs';
-import { AVATARS, FRAME_NAMES, avatarById, validAvatar, SceneShuffle, cleanName, escapeHTML, recordBest } from './catalog.mjs';
-import { Analytics } from './analytics.mjs';
-import { createAudioRound, roundAudioEvents } from './audio-cues.mjs';
-import { PlayerRoster } from './players.mjs';
-import { WILDLIFE_KEYS, makeDistractionPlan } from './distractions.mjs';
-import { ArcadeController } from './arcade-controller.mjs';
-import { ARCADE_MODES, recordArcadeBest } from './arcade-rules.mjs';
-import { isCurrentArcadeRecord } from './dodge-director.mjs';
-import { SOLO_ACTIVITIES, worldEntryRoute, worldPlayersReady } from './entry-flow.mjs';
+import { Duel, SCENES } from './duel.mjs?v=1.9.0';
+import { CinematicRenderer } from './cinematics.mjs?v=1.9.0';
+import { AudioSystem, DEFAULT_MUSIC_VOLUME, musicVolumeFromSave } from './audio-system.mjs?v=1.9.0';
+import { assetURL } from './resources.mjs?v=1.9.0';
+import { presentation, REVEAL_DELAY } from './presentation.mjs?v=1.9.0';
+import { AVATARS, FRAME_NAMES, avatarById, validAvatar, SceneShuffle, cleanName, escapeHTML, recordBest } from './catalog.mjs?v=1.9.0';
+import { Analytics } from './analytics.mjs?v=1.9.0';
+import { createAudioRound, roundAudioEvents } from './audio-cues.mjs?v=1.9.0';
+import { PlayerRoster } from './players.mjs?v=1.9.0';
+import { WILDLIFE_KEYS, makeDistractionPlan } from './distractions.mjs?v=1.9.0';
+import { ArcadeController } from './arcade-controller.mjs?v=1.9.0';
+import { ARCADE_MODES, recordArcadeBest } from './arcade-rules.mjs?v=1.9.0';
+import { isCurrentArcadeRecord } from './dodge-director.mjs?v=1.9.0';
+import { SOLO_ACTIVITIES, worldEntryRoute, worldPlayersReady } from './entry-flow.mjs?v=1.9.0';
+import { loadAssetQueue, needsLandscape, requestLandscape } from './loading.mjs?v=1.9.0';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -43,10 +44,10 @@ let boardPage = 0, profilePage = 0;
 const roster = new PlayerRoster(saved.players || {});
 let profileDraft = null, profileSide = 0, profileEditId = null, profileFormAvatar = 'hero', profileContinuation = null;
 const sceneBag = new SceneShuffle(SCENES.map(s => s.id), { last: stats.shuffle?.last || scene, remaining: stats.shuffle?.remaining || [] });
-let engine = null, screen = 'home', renderer, loaded = false, lastPhase = '', handledResult = null, lastFake = false;
+let engine = null, screen = 'home', renderer, loaded = false, bootEntered = false, portraitBlocked = false, lastPhase = '', handledResult = null, lastFake = false;
 let paused = false, resumeUntil = 0, modalKind = '', raf = null, toastTimer = 0, lastPadPoll = 0, lastFrame = 0;
 let resultReveal = false, audioRound = createAudioRound(), storageWarned = false;
-const sound = new AudioSystem(); sound.setLevels(options.musicVolume, options.sfxVolume); sound.setMuted(!options.sound);
+const sound = new AudioSystem({ preload: false }); sound.setLevels(options.musicVolume, options.sfxVolume); sound.setMuted(!options.sound);
 const analytics = new Analytics(); analytics.setEnabled(options.analytics);
 const padPrevious = new Map();
 const images = {};
@@ -93,7 +94,7 @@ function updateHome() {
   $('#solo-player-name').textContent = roster.current?.name || '选择角色';
   $('#solo-avatar').src = assetURL(`assets/${roster.current?.avatar || 'hero'}-idle.webp`);
   $('#best-home').textContent = roster.players.length ? `${roster.players.length} 位小镇居民 · 战绩保存在本机` : '准备好你的第一场冒险';
-  $$('[data-entry], [data-solo-mode]').forEach(b => b.disabled = !loaded);
+  $$('[data-entry], [data-solo-mode]').forEach(b => b.disabled = !loaded || !bootEntered || portraitBlocked);
 }
 function showSoloMenu() {
   homePage = 'solo-menu'; mode = 'solo'; if (!SOLO_ACTIVITIES.includes(activity)) activity = 'dodge';
@@ -101,7 +102,7 @@ function showSoloMenu() {
   syncPlayers(); updateHome(); persist(); window.scrollTo(0, 0); $('#solo-menu [data-solo-mode]').focus({ preventScroll: true });
 }
 function enterWorld(kind) {
-  if (!loaded) return;
+  if (!loaded || !bootEntered || portraitBlocked) return;
   const route = worldEntryRoute(kind, roster); mode = route.mode; if (route.activity) activity = route.activity;
   syncPlayers(); sound.unlock(); sound.play('click'); persist(); updateHome();
   if (route.next === 'players') openPlayers(route.afterPlayers); else showSoloMenu();
@@ -479,10 +480,10 @@ $('#modal').addEventListener('input', e => {
   else return;
   sound.setLevels(options.musicVolume, options.sfxVolume); sound.unlock(); persist();
 });
-document.addEventListener('pointerdown', () => sound.unlock(), { once: true, capture: true });
+document.addEventListener('pointerdown', () => { if (bootEntered && !portraitBlocked) sound.unlock(); }, { capture: true });
 $$('.sound-toggle').forEach(b => b.addEventListener('click', () => { options.sound = !options.sound; sound.setMuted(!options.sound); sound.unlock(); if (screen === 'game' && !paused) sound.wind(true); persist(); updateSoundUI(); }));
 $$('.fullscreen-toggle').forEach(b => b.addEventListener('click', async () => {
-  try { if (document.fullscreenElement) await document.exitFullscreen(); else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); else toast('当前浏览器不支持全屏，可以在当前窗口继续游玩'); }
+  try { if (document.fullscreenElement) await document.exitFullscreen(); else if (document.documentElement.requestFullscreen) { await document.documentElement.requestFullscreen(); await requestLandscape(); } else toast('当前浏览器不支持全屏，请保持横屏游玩'); }
   catch { toast('暂时无法进入全屏，可以在当前窗口继续游玩'); }
 }));
 document.addEventListener('fullscreenchange', () => { $$('.fullscreen-toggle').forEach(b => b.setAttribute('aria-label', document.fullscreenElement ? '退出全屏' : '进入全屏')); renderer?.resize(); });
@@ -492,6 +493,7 @@ for (const p of [0, 1]) {
   b.addEventListener('click', e => { if (e.detail === 0) fire(p); });
 }
 document.addEventListener('keydown', e => {
+  if (!bootEntered || portraitBlocked) return;
   if (e.repeat || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (screen === 'home' && !$('#modal').open && e.code === 'Escape' && homePage === 'solo-menu') { e.preventDefault(); homePage = 'welcome'; updateHome(); $('#start-game').focus(); return; }
   if (screen === 'home' && !$('#modal').open && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) { e.preventDefault(); moveMenuFocus(['ArrowLeft','ArrowUp'].includes(e.code) ? -1 : 1); return; }
@@ -523,6 +525,7 @@ function moveMenuFocus(direction) {
   const index = controls.indexOf(document.activeElement); controls[index < 0 ? 0 : (index + direction + controls.length) % controls.length].focus();
 }
 function pollPads(now) {
+  if (!bootEntered || portraitBlocked) return;
   if (!navigator.getGamepads || now - lastPadPoll < 15) return; lastPadPoll = now;
   let pads;
   try { pads = [...navigator.getGamepads()].filter(p => p && p.mapping === 'standard'); } catch { return; }
@@ -554,7 +557,7 @@ function pollPads(now) {
 function scheduleFrame() { if (raf === null && !document.hidden) raf = requestAnimationFrame(frame); }
 function frame(now) {
   raf = null;
-  if (document.hidden) return;
+  if (document.hidden || !bootEntered) return;
   pollPads(now);
   sound.update(now, screen === 'arcade' ? arcade.game?.phase === 'playing' ? 'waiting' : 'home' : screen === 'game' && engine ? engine.phase : 'home');
   if (screen === 'arcade') arcade.frame(now);
@@ -585,20 +588,85 @@ function frame(now) {
   lastFrame = now; scheduleFrame();
 }
 
+const completedResources = new Set();
+let loadingResources = false, gameAssetManifest;
+function syncOrientation() {
+  const portrait = needsLandscape(innerWidth, innerHeight), changed = portrait !== portraitBlocked;
+  portraitBlocked = portrait; document.body.classList.toggle('portrait-blocked', portrait);
+  for (const node of $$('#home,#game,#arcade,#modal')) node.inert = !bootEntered || portrait;
+  $('#loading-enter').disabled = !loaded || portrait;
+  $('#loading-enter').textContent = !loaded ? '准备好再出发' : portrait ? '请横屏后进入游戏' : '进入西部世界';
+  $('#loading-landscape').hidden = !portrait;
+  $('#loading-direction').textContent = portrait ? '请将设备转为横屏。资源会继续加载。' : '横屏已就位，准备好就出发。';
+  const guard = $('#orientation-hint');
+  if (portrait && bootEntered) {
+    if (changed) { if (screen === 'game' && !paused) pauseGame(); if (screen === 'arcade') arcade?.pause(); arcade?.clearInput(); sound.stop(); }
+    if (!guard.open) guard.showModal();
+  } else if (guard.open) guard.close();
+  if (loaded) updateHome();
+  if (changed && !portrait && bootEntered) { renderer?.resize(); arcade?.renderer.resize(); scheduleFrame(); }
+}
+async function tryLandscape() {
+  await requestLandscape({ fullscreen: true }); syncOrientation();
+}
+$('#orientation-hint').addEventListener('cancel', e => e.preventDefault());
+$('#orientation-fullscreen').addEventListener('click', tryLandscape);
+$('#loading-landscape').addEventListener('click', tryLandscape);
+window.addEventListener('resize', syncOrientation);
+window.visualViewport?.addEventListener('resize', syncOrientation);
+document.addEventListener('keydown', e => {
+  if ((!bootEntered || portraitBlocked) && !e.target.closest?.('#loading-screen,#orientation-hint')) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, { capture: true });
+$('#loading-enter').addEventListener('click', () => {
+  if (!loaded || portraitBlocked) return;
+  bootEntered = true; $('#loading-screen').hidden = true; document.body.classList.remove('booting');
+  syncOrientation(); sound.unlock(); requestLandscape({ fullscreen: matchMedia('(pointer:coarse)').matches });
+  updateHome(); scheduleFrame(); $('#start-game').focus({ preventScroll: true });
+});
+$('#loading-retry').addEventListener('click', loadAssets);
+
+function loadGameImage(path) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), timer = setTimeout(() => reject(new Error(`Image timeout: ${path}`)), 30000);
+    img.onload = async () => { try { if (img.decode) await img.decode(); images[path.split('/').pop().replace(/\.[^.]+$/, '')] = img; resolve(); } catch (error) { reject(error); } finally { clearTimeout(timer); } };
+    img.onerror = () => { clearTimeout(timer); reject(new Error(`Image failed: ${path}`)); }; img.src = assetURL(path);
+  });
+}
 async function loadAssets() {
-  const frameNames = AVATARS.flatMap(a => [...FRAME_NAMES.map(f => `${a.id}-${f}`), ...(a.eyes ? [`${a.id}-eyes`] : [])]);
-  const paths = Object.fromEntries([...SCENES.map(s => [s.id, s.image]), ...[...frameNames, ...WILDLIFE_KEYS, ...AVATARS.map(a => `${a.id}-back`), 'bottle-0', 'bottle-1', 'bottle-2', 'bullet-front'].map(n => [n, `assets/${n}.webp`])]);
+  if (loadingResources) return; loadingResources = true;
+  $('#loading-retry').hidden = true; $('#loading-screen').setAttribute('aria-busy', 'true');
+  $('#loading-status').textContent = '正在准备你的冒险…';
   try {
-    await Promise.all(Object.entries(paths).map(([id, path]) => new Promise((resolve, reject) => {
-      const img = new Image(); img.onload = () => { images[id] = img; resolve(); }; img.onerror = () => reject(new Error(path)); img.src = assetURL(path);
-    })));
+    if (!gameAssetManifest) {
+      if (globalThis.WESTERN_ASSET_MANIFEST) gameAssetManifest = globalThis.WESTERN_ASSET_MANIFEST;
+      else {
+        const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 30000);
+        try { const response = await fetch('assets/manifest.json', { signal: controller.signal }); if (!response.ok) throw new Error('Resource list unavailable'); gameAssetManifest = await response.json(); }
+        finally { clearTimeout(timer); }
+      }
+    }
+    const assets = [...gameAssetManifest.assets, { file: 'assets/badge.svg' }];
+    const tasks = assets.map(({ file }) => ({ id: file, label: /sfx\//.test(file) ? '正在准备拔枪与开火音效' : /music\//.test(file) ? '正在准备西部配乐' : /woff2$/.test(file) ? '正在准备西部招牌' : '正在准备场景与毛绒牛仔', load: () => {
+      if (/\.(webp|png|svg)$/.test(file)) return loadGameImage(file);
+      if (/sfx\/.*\.wav$/.test(file)) return sound.prepareSample(file.split('/').pop().replace('.wav', ''));
+      if (/\.(mp3|wav)$/.test(file)) return sound.preloadMedia(file);
+      if (/\.woff2$/.test(file)) return document.fonts.load('16px Western').then(fonts => { if (!fonts.length) throw new Error('Font unavailable'); });
+      throw new Error(`Unsupported resource: ${file}`);
+    } }));
+    await loadAssetQueue(tasks, { completed: completedResources, concurrency: 6, onProgress: state => {
+      const percent = state.total ? Math.floor(state.completed / state.total * 100) : 0;
+      $('#loading-progress').value = percent; $('#loading-percent').textContent = `${percent}%`;
+      $('#loading-status').textContent = state.label; $('#loading-count').textContent = `已就绪 ${state.completed} / ${state.total}`;
+    } });
     renderer = new CinematicRenderer($('#arena'), images);
     arcade = new ArcadeController({ images, sound, sensitivity: () => options.swipeSensitivity, onHome: retry => retry ? launchArcade() : home(), onEnd: (kind, result, session) => { roster.recordChallenge(kind, session.playerId, result); stats.arcadeBoards = recordArcadeBest(stats.arcadeBoards, { ...result, ...session, mode: kind, date: Date.now() }); analytics.event('challenge-finish', kind); persist(); } });
-    loaded = true; updateSoundUI(); updateHome(); scheduleFrame();
+    loaded = true; $('#loading-title').textContent = '小镇就绪，牛仔出发！'; $('#loading-status').textContent = '场景、形象、配乐和音效已全部准备好';
+    $('#loading-screen').setAttribute('aria-busy', 'false'); updateSoundUI(); syncOrientation(); updateHome();
   } catch (e) {
-    $('#start-game').setAttribute('aria-label', '重新加载片场'); $('#start-game').disabled = false;
-    $('#start-game').addEventListener('click', () => location.reload(), { once: true });
-    toast('场景资源加载失败，请点击重新加载片场'); console.error('Asset loading failed:', e);
+    $('#loading-status').textContent = '还有资源没有准备好，请检查网络后重试'; $('#loading-retry').hidden = false;
+    $('#loading-screen').setAttribute('aria-busy', 'false'); console.error('Asset loading failed:', e);
+  } finally {
+    loadingResources = false;
   }
 }
-updateSoundUI(); updateHome(); loadAssets();
+syncOrientation(); updateSoundUI(); updateHome(); loadAssets();

@@ -1,6 +1,6 @@
-import { Sound } from './audio.mjs';
-import { assetURL } from './resources.mjs';
-import { MUSIC_TRACKS } from './duel.mjs';
+import { Sound } from './audio.mjs?v=1.9.0';
+import { assetURL, cacheMediaURL } from './resources.mjs?v=1.9.0';
+import { MUSIC_TRACKS } from './duel.mjs?v=1.9.0';
 export const SFX_NAMES = ['eyes', 'holster', 'draw', 'shot-a', 'shot-b', 'impact', 'cue', 'fake', 'win', 'lose', 'tie', 'whoosh', 'glass', 'dry', 'bottle-toss'];
 export const DEFAULT_MUSIC_VOLUME = .58;
 export const musicVolumeFromSave = options => Number.isFinite(options?.musicVolume) ? options.musicMixVersion !== 2 && options.musicVolume === .76 ? DEFAULT_MUSIC_VOLUME : Math.max(0, Math.min(1, options.musicVolume)) : DEFAULT_MUSIC_VOLUME;
@@ -12,13 +12,50 @@ export function musicForContext(context, scene = 'town') {
 export const musicDuckForPhase = phase => phase === 'ready' ? .62 : phase === 'waiting' ? .80 : phase === 'signal' ? .22 : ['roundEnd', 'matchEnd'].includes(phase) ? .74 : 1;
 
 export class AudioSystem extends Sound {
-  constructor() {
+  constructor({ preload = true } = {}) {
     super(); this.musicVolume = DEFAULT_MUSIC_VOLUME; this.sfxVolume = .82; this.unlocked = false; this.scene = 'home'; this.musicContext = 'menu'; this.active = true;
     this.channels = [new Audio(), new Audio()]; this.current = 0; this.track = ''; this.fade = null; this.lastTick = 0; this.duck = 1; this.noiseBuffers = new Map();
     this.buffers = new Map(); this.sampleBytes = new Map(); this.voices = new Set(); this.lastShot = 0; this.duckUntil = 0; this.previewTimers = []; this.sampleErrors = [];
     for (const [i, a] of this.channels.entries()) { a.loop = true; a.preload = 'none'; a.hidden = true; a.dataset.musicChannel = String(i); a.volume = 0; document.body.append(a); }
     this.ambient.hidden = true; this.ambient.dataset.audioBus = 'ambience'; document.body.append(this.ambient);
-    this.prepared = Promise.all(SFX_NAMES.map(async name => { try { const r = await fetch(assetURL(`assets/sfx/${name}.wav`)); if (!r.ok) throw new Error(String(r.status)); this.sampleBytes.set(name, await r.arrayBuffer()); } catch { this.sampleErrors.push(name); } }));
+    this.sampleLoads = new Map(); this.mediaLoads = new Map(); this.preloadedMedia = new Map();
+    this.prepared = preload ? Promise.all(SFX_NAMES.map(name => this.prepareSample(name).catch(() => { this.sampleErrors.push(name); }))) : Promise.resolve();
+  }
+  async fetchAudioFile(path) {
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 30000);
+    try { const r = await fetch(assetURL(path), { signal: controller.signal }); if (!r.ok) throw new Error(`Audio HTTP ${r.status}`); return await r.arrayBuffer(); }
+    finally { clearTimeout(timer); }
+  }
+  prepareSample(name) {
+    if (this.sampleLoads.has(name)) return this.sampleLoads.get(name);
+    const loading = (async () => {
+      const bytes = this.sampleBytes.get(name) || await this.fetchAudioFile(`assets/sfx/${name}.wav`); this.sampleBytes.set(name, bytes);
+      const AudioContextType = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (AudioContextType && !this.ctx) this.ctx = new AudioContextType();
+      if (this.ctx && !this.buffers.has(name)) this.buffers.set(name, await this.ctx.decodeAudioData(bytes.slice(0)));
+    })().catch(error => { this.sampleLoads.delete(name); throw error; });
+    this.sampleLoads.set(name, loading); return loading;
+  }
+  preloadMedia(path) {
+    if (this.mediaLoads.has(path)) return this.mediaLoads.get(path);
+    const loading = (async () => {
+      const bytes = await this.fetchAudioFile(path), type = path.endsWith('.mp3') ? 'audio/mpeg' : 'audio/wav';
+      if (!bytes.byteLength) throw new Error(`Empty audio: ${path}`);
+      const url = URL.createObjectURL(new Blob([bytes], { type }));
+      const media = path === 'assets/wind.wav' ? this.ambient : new Audio();
+      try {
+        await new Promise((resolve, reject) => {
+          const finish = error => { clearTimeout(timer); media.removeEventListener('loadeddata', ready); media.removeEventListener('canplay', ready); media.removeEventListener('error', failed); error ? reject(error) : resolve(); };
+          const ready = () => { if (media.readyState >= 2) finish(); };
+          const failed = () => finish(new Error(`Audio cannot play: ${path}`));
+          const timer = setTimeout(() => finish(new Error(`Audio preparation timeout: ${path}`)), 30000);
+          media.addEventListener('loadeddata', ready); media.addEventListener('canplay', ready); media.addEventListener('error', failed);
+          media.preload = 'auto'; media.src = url; media.load(); ready();
+        });
+        cacheMediaURL(path, url); this.preloadedMedia.set(path, media);
+      } catch (error) { media.removeAttribute('src'); media.load(); URL.revokeObjectURL(url); throw error; }
+    })().catch(error => { this.mediaLoads.delete(path); throw error; });
+    this.mediaLoads.set(path, loading); return loading;
   }
   unlock() {
     super.unlock(); this.unlocked = true; this.active = true;
@@ -27,7 +64,7 @@ export class AudioSystem extends Sound {
       const limit = this.ctx.createDynamicsCompressor(); limit.threshold.value = -5; limit.knee.value = 5; limit.ratio.value = 8; limit.attack.value = .002; limit.release.value = .12;
       this.sfxBus.connect(limit); limit.connect(this.ctx.destination);
     }
-    if (this.ctx && !this.decoding) this.decoding = this.prepared.then(() => Promise.all([...this.sampleBytes].map(async ([name, b]) => { try { this.buffers.set(name, await this.ctx.decodeAudioData(b.slice(0))); } catch { this.sampleErrors.push(name); } })));
+    if (this.ctx && !this.decoding) this.decoding = this.prepared.then(() => Promise.all([...this.sampleBytes].filter(([name]) => !this.buffers.has(name)).map(async ([name, b]) => { try { this.buffers.set(name, await this.ctx.decodeAudioData(b.slice(0))); } catch { this.sampleErrors.push(name); } })));
     if (!this.track) this.setScene(this.scene);
     if (!this.muted && this.musicVolume > 0) this.channels[this.current].play().catch(() => {});
   }

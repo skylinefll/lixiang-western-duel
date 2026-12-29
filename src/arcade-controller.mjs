@@ -1,7 +1,7 @@
-import { ARCADE_MODES, DodgeGame, MarksmanGame, arcadeStageName, arcadeClamp } from './arcade-rules.mjs';
-import { ArcadeRenderer } from './arcade-renderer.mjs';
-import { RelativeSlide, arcadeStick } from './arcade-input.mjs';
-import { dodgeDifficulty, DODGE_PATTERNS } from './dodge-director.mjs';
+import { ARCADE_MODES, DodgeGame, MarksmanGame, arcadeStageName, arcadeClamp } from './arcade-rules.mjs?v=1.9.0';
+import { ArcadeRenderer } from './arcade-renderer.mjs?v=1.9.0';
+import { RelativeSlide, arcadeStick } from './arcade-input.mjs?v=1.9.0';
+import { dodgeDifficulty, DODGE_PATTERNS } from './dodge-director.mjs?v=1.9.0';
 export function arcadeLifeMarkup(life) {
   const outline = 'M24 4 29.8 16 43 17.9 33.5 27.2 35.7 41 24 34.6 12.3 41 14.5 27.2 5 17.9 18.2 16Z';
   return [0, 1, 2].map(i => `<svg class="life-star${i < life ? '' : ' is-empty'}" viewBox="0 0 48 50" aria-hidden="true"><defs><linearGradient id="courage-gold-${i}" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff9d1"/><stop offset=".36" stop-color="#ffe58a"/><stop offset=".65" stop-color="#edb741"/><stop offset="1" stop-color="#bd7626"/></linearGradient></defs><path class="life-star-depth" d="${outline}" transform="translate(0 3)"/><path class="life-star-face" d="${outline}" fill="url(#courage-gold-${i})"/><path class="life-star-light" d="M24 4 24 24 18.2 16ZM5 17.9 24 24 14.5 27.2ZM24 24 24 34.6 12.3 41Z"/><path class="life-star-shade" d="M24 24 43 17.9 33.5 27.2ZM24 24 35.7 41 24 34.6Z"/><path class="life-star-rim" d="${outline}"/><path class="life-star-glint" d="m23 9-4.2 8.8-8.7 1.3"/></svg>`).join('');
@@ -71,7 +71,7 @@ export class ArcadeController {
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) this.canvas.addEventListener(type, e => this.slide.up(e.pointerId));
     document.addEventListener('keydown', e => {
-      if (!this.active || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (!this.active || document.body.classList.contains('portrait-blocked') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
       if (e.code === 'Escape') { e.preventDefault(); if (this.game.phase === 'paused') this.resume(); else this.pause(); return; }
       if (this.get('arcade-dialog').open) return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) { e.preventDefault(); this.keys.add(e.code); }

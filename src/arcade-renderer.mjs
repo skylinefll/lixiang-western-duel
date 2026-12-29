@@ -1,6 +1,6 @@
-import { Renderer } from './renderer.mjs';
-import { targetGeometry, targetPosition, arcadeClamp } from './arcade-rules.mjs';
-import { dodgeProjectionLayout, incomingBulletProjection } from './projectiles.mjs';
+import { Renderer } from './renderer.mjs?v=1.9.0';
+import { targetGeometry, targetPosition, arcadeClamp } from './arcade-rules.mjs?v=1.9.0';
+import { dodgeProjectionLayout, incomingBulletProjection } from './projectiles.mjs?v=1.9.0';
 export class ArcadeRenderer extends Renderer {
   constructor(canvas, images) { super(canvas, images); this.effects = []; this.lastDebug = -1; }
   feedback(events, game) { for (const e of events) if (['break', 'hurt', 'near', 'empty', 'protected', 'missed-bottle'].includes(e.kind)) this.effects.push({ ...e, at: game.time }); this.effects = this.effects.slice(-22); }

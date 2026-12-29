@@ -1,5 +1,5 @@
-import { cleanName, validAvatar } from './catalog.mjs';
-import { DODGE_RULESET } from './dodge-director.mjs';
+import { cleanName, validAvatar } from './catalog.mjs?v=1.9.0';
+import { DODGE_RULESET } from './dodge-director.mjs?v=1.9.0';
 const countValue = value => Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
 const scoreValue = value => Number.isFinite(value) && value >= 80 && value <= 3500 ? Math.round(value) : null;
 const nameKey = value => String(value).normalize('NFKC').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
