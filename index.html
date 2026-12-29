@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5ecd9">
+  <meta name="description" content="欢迎来到理想的西部世界。单人挑战子弹时刻与神枪手，双人与朋友来一场西部对决。">
+  <title>理想的西部世界</title>
+  <link rel="icon" href="assets/badge.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/western.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6 6.6 1-4.8 4.7 1.2 6.6-6-3.1-6 3.1 1.2-6.6L2.4 9 9 8Z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4 6 8H3v8h3l5 4V4ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="m9 3-1 3-3 1-2 3 2 2-1 3 2 3 3-1 2 3h3l1-3 3-1 2-3-2-2 1-3-2-3-3 1-2-3Z"/><circle cx="11.5" cy="11.5" r="3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0V3Zm0 2H3v3a4 4 0 0 0 5 4m9-7h4v3a4 4 0 0 1-5 4m-4 1v5m-4 3h8m-6-3h4v3"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m17 3 4 4-4 4m4-4h-4c-5 0-5 10-10 10H3m14 4 4-4-4-4m4 4h-4c-2 0-3-1-4-3M3 7h4c2 0 3 1 4 3"/></symbol>
+  </defs></svg>
+
+  <main id="home" class="home">
+    <div class="home-art" id="home-art"></div><div class="home-wash"></div><div class="paper-grain"></div>
+    <header class="home-header">
+      <a class="brand" href="#" aria-label="理想的西部世界首页"><span class="brand-badge"><svg><use href="#i-star"/></svg></span><span>理想的<small>西 部 世 界</small></span></a>
+      <div class="header-tools"><button class="icon-button sound-toggle" aria-label="关闭声音"><svg><use href="#i-sound"/></svg></button><button class="icon-button fullscreen-toggle" aria-label="进入全屏"><svg><use href="#i-full"/></svg></button><button class="icon-button" id="settings-open" aria-label="设置"><svg><use href="#i-gear"/></svg></button></div>
+    </header>
+
+    <section class="hero" id="welcome">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> LITTLE COWBOY, BIG ADVENTURE</div>
+        <div class="title-row"><h1>理想的<span>西部世界<span class="title-spark">✦</span></span></h1><button id="leaderboard-open" class="rank-button"><svg><use href="#i-cup"/></svg><span>排行榜</span><small>本机挑战榜</small></button></div>
+        <p class="hero-description" id="hero-description">一个人的身手，两个人的对决。<br>戴好牛仔帽，来西部玩一场。</p>
+        <div class="world-entries"><button class="world-entry graphic-entry solo-entry" id="start-game" data-entry="solo" aria-label="单人游戏：子弹时刻、神枪手" disabled><img src="assets/solo-entry.webp" alt="" draggable="false"></button><button class="world-entry graphic-entry duo-entry" id="duo-game" data-entry="duo" aria-label="双人游戏：和朋友来一场西部对决" disabled><img src="assets/duo-entry.webp" alt="" draggable="false"></button></div><button class="text-button world-help" id="how-open"><svg><use href="#i-help"/></svg>怎么玩</button>
+        <div class="hero-meta"><span class="meta-line"></span><span id="mode-description">六个场景自动随机 · 每次冒险都有新风景</span></div><button id="profile-open" class="profile-button"><span class="player-button-badge"><svg><use href="#i-star"/></svg></span><span class="player-button-copy"><strong id="player-button-title">创建／选择玩家</strong><span id="player-name-display">先起个名字，再去西部冒险</span></span><svg><use href="#i-arrow"/></svg></button>
+      </div>
+      <div class="hero-figure" aria-label="牛仔理想同学">
+        <div class="sun-disc"></div><div class="figure-orbit orbit-one"></div><div class="figure-orbit orbit-two"></div>
+        <span class="figure-twinkle twinkle-one">✦</span><span class="figure-twinkle twinkle-two">✧</span>
+        <div class="hero-shadow"></div><img id="hero-mascot" class="hero-mascot" src="assets/hero-idle.webp" alt="戴牛仔帽的毛绒理想同学">
+        <div class="sheriff-seal"><svg><use href="#i-star"/></svg><span><span id="hero-title">小小牛仔</span><small>BIG LITTLE HERO</small></span></div>
+      </div>
+      <div class="scene-watermark" id="scene-watermark">HIGH<br>NOON.</div>
+    </section>
+
+    <section id="solo-menu" class="solo-menu" hidden aria-label="单人游戏模式"><div class="solo-menu-top"><button class="text-button" id="solo-back"><svg><use href="#i-back"/></svg>返回首页</button><button class="solo-player-chip" id="solo-profile"><img id="solo-avatar" src="assets/hero-idle.webp" alt="当前角色"><span id="solo-player-name"></span><small>切换角色 ↗</small></button></div><div class="solo-menu-heading"><span class="section-eyebrow">YOUR OWN WESTERN ADVENTURE</span><h2>今天，挑战哪一种身手？</h2><p>选个玩法，跟理想同学一起出发。</p></div><div class="solo-mode-grid"><button class="solo-mode-card dodge-card" data-solo-mode="dodge" disabled><span class="mode-card-art"><img src="assets/violet-back.webp" alt="牛仔准备闪避" draggable="false"><span class="card-orbit"></span></span><span class="mode-card-copy"><small>BULLET BALLET</small><strong>子弹时刻</strong><span>左右滑动，躲开迎面弹幕</span><em>连续追步 · 交错扫射 · 挑战生存极限</em><b>开始挑战 <svg><use href="#i-arrow"/></svg></b></span></button><button class="solo-mode-card marksman-card" data-solo-mode="marksman" disabled><span class="mode-card-art"><img src="assets/bottle-1.webp" alt="飞过的目标瓶子" draggable="false"><span class="card-orbit"></span></span><span class="mode-card-copy"><small>BOTTLE BONANZA</small><strong>神枪手</strong><span>瞄准飞瓶，保护小动物</span><em>连击加分 · 越打越快 · 看清再开枪</em><b>开始挑战 <svg><use href="#i-arrow"/></svg></b></span></button></div><p class="solo-menu-note"><svg><use href="#i-shuffle"/></svg>场景自动随机 · 三颗勇气星 · 战绩跟随角色</p></section>
+    <footer class="home-footer"><span><svg><use href="#i-star"/></svg> 毛绒牛仔的勇气练习</span><span id="best-home">准备好你的第一场决斗</span><span>六个场景 · 随机出发</span></footer>
+  </main>
+
+  <section id="game" class="game" hidden aria-label="对枪游戏">
+    <canvas id="arena" aria-label="西部决斗场景"></canvas>
+    <div class="arena-vignette"></div>
+    <header class="game-header"><button class="glass-button" id="back-home"><svg><use href="#i-back"/></svg><span>小镇首页</span></button><div class="game-location"><small id="location-en">HIGH NOON</small><strong id="location-name">正午小镇</strong></div><div class="game-tools"><button class="glass-button icon-only sound-toggle" aria-label="关闭声音"><svg><use href="#i-sound"/></svg></button><button class="glass-button icon-only" id="pause-game" aria-label="暂停"><svg><use href="#i-pause"/></svg></button></div></header>
+    <div class="scoreboard"><div class="player-score left"><span class="player-label" id="left-name">你 · 牛仔同学</span><div class="score-dots" id="left-score"></div></div><div class="round-label"><small>三局两胜</small><strong id="round-label">准备对决</strong></div><div class="player-score right"><span class="player-label" id="right-name">警长同学</span><div class="score-dots" id="right-score"></div></div></div>
+    <div class="signal-area" id="signal-area" aria-live="polite" aria-atomic="true"><span class="signal-caption" id="signal-caption">READY, LITTLE COWBOY?</span><strong id="signal-main">准备好了吗？</strong><span id="signal-detail">等真正的「开火」信号，再按下扳机</span></div>
+    <div id="round-setup" class="round-setup"><button class="primary-button" id="ready-round">我准备好了 <svg><use href="#i-arrow"/></svg></button><span id="ready-hint">点击开火区 / 空格键，也可以准备</span></div>
+    <div class="arena-bottom"><button id="fire-left" class="fire-button left" aria-label="左边玩家开火"><span class="fire-icon"><svg><use href="#i-target"/></svg></span><span><strong>开火</strong><small id="left-key">点击 / 空格键</small></span></button><div class="bottom-reminder" id="bottom-reminder">只等「开火！」<small>抢跑会输掉这一回合</small></div><button id="fire-right" class="fire-button right" aria-label="右边玩家开火"><span><strong id="right-fire-text">警长就位</strong><small id="right-key">正在等你</small></span><span class="fire-icon"><svg><use href="#i-target"/></svg></span></button></div>
+    <div id="round-result" class="result-overlay" hidden><div class="result-card"><div class="result-ribbon" id="result-ribbon">NICE SHOT</div><div class="result-medal"><svg><use href="#i-star"/></svg></div><h2 id="result-title">漂亮的一枪！</h2><p id="result-description"></p><div class="reaction-pair"><div><span id="result-left-name">你的反应</span><strong id="result-left-time">—</strong></div><span class="reaction-vs">VS</span><div><span id="result-right-name">警长反应</span><strong id="result-right-time">—</strong></div></div><div class="result-score" id="result-score"></div><div class="result-actions"><button class="primary-button" id="next-round">下一回合 <svg><use href="#i-arrow"/></svg></button><button class="text-button" id="result-home">返回小镇</button></div><span class="result-footnote" id="result-footnote"></span></div></div>
+  </section>
+
+  <section id="arcade" class="arcade" hidden aria-label="西部挑战">
+    <canvas id="arcade-canvas" tabindex="0" aria-label="挑战场景，可左右滑动闪避或点击瓶子射击"></canvas><div class="arcade-edge"></div>
+    <header class="arcade-header"><button class="glass-button" id="arcade-home"><svg><use href="#i-back"/></svg><span>小镇首页</span></button><div class="arcade-mode-heading"><small id="arcade-location"></small><strong id="arcade-mode-name"></strong></div><div class="game-tools"><button class="glass-button icon-only sound-toggle" aria-label="关闭声音"><svg><use href="#i-sound"/></svg></button><button class="glass-button icon-only" id="arcade-pause" aria-label="暂停挑战"><svg><use href="#i-pause"/></svg></button></div></header>
+    <div class="arcade-hud"><div class="arcade-identity"><img id="arcade-player-image" alt="当前玩家形象"><span><strong id="arcade-player"></strong><small id="arcade-secondary"></small></span></div><div class="arcade-points"><small>SCORE</small><strong id="arcade-score">0</strong></div><div class="arcade-status"><strong id="arcade-lives" aria-label="剩余3颗勇气星">★ ★ ★</strong><span><b id="arcade-time">0.0 s</b><small id="arcade-stage">热身时刻</small></span></div></div>
+    <div id="arcade-notice" class="arcade-notice" role="status"></div>
+    <div id="arcade-intro" class="arcade-intro"><div class="arcade-intro-card"><span class="section-eyebrow" id="arcade-intro-en"></span><h2 id="arcade-intro-title"></h2><p id="arcade-intro-copy"></p><div class="arcade-rule-ribbon" id="arcade-intro-rules"></div><strong id="arcade-control-guide"></strong><small id="arcade-desktop-guide"></small><button id="arcade-ready" class="primary-button">我准备好了 <svg><use href="#i-arrow"/></svg></button></div></div>
+    <div class="arcade-countdown" id="arcade-countdown" hidden><small>帽檐压低，准备好</small><strong id="arcade-countdown-number">3</strong></div>
+    <div class="arcade-bottom"><strong id="arcade-bottom-title"></strong><small id="arcade-bottom-detail"></small></div>
+    <div id="arcade-result" class="arcade-result" hidden><div class="arcade-result-card"><span class="section-eyebrow">A LITTLE BRAVER, EVERY TRY</span><h2 id="arcade-result-title"></h2><p id="arcade-result-copy"></p><span id="arcade-result-player"></span><div class="arcade-final-score"><strong id="arcade-result-score">0</strong><small>分</small></div><div class="arcade-result-metrics"><span id="arcade-result-metric1"></span><span id="arcade-result-metric2"></span><small id="arcade-result-metric3"></small></div><button id="arcade-retry" class="primary-button">换个场景，再挑战 <svg><use href="#i-arrow"/></svg></button><button id="arcade-result-home" class="text-button">返回小镇</button><small class="arcade-saved-note">已保存到当前玩家的本机战绩</small></div></div>
+    <dialog id="arcade-dialog" class="modal"><div class="modal-top"><span class="section-eyebrow">TAKE A BREATH, COWBOY</span><button id="arcade-dialog-close" class="close-button" aria-label="关闭挑战暂停">×</button></div><h2 id="arcade-pause-title">牛仔，歇一口气。</h2><p class="modal-note" id="arcade-pause-copy"></p><button id="arcade-resume" class="primary-button">倒数后继续挑战</button><button id="arcade-exit" class="text-button">结束挑战，返回小镇</button></dialog>
+  </section>
+  <dialog id="modal" class="modal"><div class="modal-top"><span class="section-eyebrow" id="modal-eyebrow">LITTLE COWBOY'S GUIDE</span><button class="close-button" id="modal-close" aria-label="关闭弹窗">×</button></div><div id="modal-content"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div class="orientation-hint" id="orientation-hint">横过来，西部更开阔 <span>旋转屏幕后继续，也可以在当前窗口游玩</span></div>
+  <script type="module" src="src/main.mjs"></script>
+</body>
+</html>

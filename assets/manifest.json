@@ -1,0 +1,1294 @@
+{
+  "version": 4,
+  "generator": "OpenAI built-in image_gen",
+  "budgetBytes": 20000000,
+  "assets": [
+    {
+      "file": "assets/town.webp",
+      "source": "OpenAI built-in image_gen, background atlas",
+      "license": "AI-generated for this project",
+      "role": "scene",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/saloon.webp",
+      "source": "OpenAI built-in image_gen, background atlas",
+      "license": "AI-generated for this project",
+      "role": "scene",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/station.webp",
+      "source": "OpenAI built-in image_gen, background atlas",
+      "license": "AI-generated for this project",
+      "role": "scene",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/hero-idle.webp",
+      "source": "OpenAI built-in image_gen; identity reference: user-provided existing buddy-hats-v8.png",
+      "license": "AI-generated for this project, existing user character reference",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/hero-shot.webp",
+      "source": "OpenAI built-in image_gen; identity reference: user-provided existing buddy-hats-v8.png",
+      "license": "AI-generated for this project, existing user character reference",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/rival-idle.webp",
+      "source": "OpenAI built-in image_gen; identity reference: user-provided existing buddy-hats-v8.png",
+      "license": "AI-generated for this project, existing user character reference",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/rival-shot.webp",
+      "source": "OpenAI built-in image_gen; identity reference: user-provided existing buddy-hats-v8.png",
+      "license": "AI-generated for this project, existing user character reference",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/wind.wav",
+      "source": "Original deterministic noise synthesis in scripts/prepare-assets.mjs",
+      "license": "Project original",
+      "role": "non-musical ambience",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/western.woff2",
+      "source": "Existing project ZCOOLKuaiLe-Regular.woff2",
+      "license": "SIL Open Font License, see assets/OFL.txt",
+      "role": "font",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/hero-win.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen, cinematic animation atlas, existing user mascot identity reference",
+      "license": "AI-generated for this project, existing user character reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/hero-lose.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen, cinematic animation atlas, existing user mascot identity reference",
+      "license": "AI-generated for this project, existing user character reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/hero-hat.webp",
+      "role": "prop",
+      "source": "OpenAI built-in image_gen, cinematic animation atlas, existing user mascot identity reference",
+      "license": "AI-generated for this project, existing user character reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/rival-win.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen, cinematic animation atlas, existing user mascot identity reference",
+      "license": "AI-generated for this project, existing user character reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/rival-lose.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen, cinematic animation atlas, existing user mascot identity reference",
+      "license": "AI-generated for this project, existing user character reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/rival-hat.webp",
+      "role": "prop",
+      "source": "OpenAI built-in image_gen, cinematic animation atlas, existing user mascot identity reference",
+      "license": "AI-generated for this project, existing user character reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/hero-ready.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen, cinematic animation atlas, existing user mascot identity reference",
+      "license": "AI-generated for this project, existing user character reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/hero-draw.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen, cinematic animation atlas, existing user mascot identity reference",
+      "license": "AI-generated for this project, existing user character reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/rival-ready.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen, cinematic animation atlas, existing user mascot identity reference",
+      "license": "AI-generated for this project, existing user character reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/rival-draw.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen, cinematic animation atlas, existing user mascot identity reference",
+      "license": "AI-generated for this project, existing user character reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/canyon.webp",
+      "role": "scene",
+      "source": "OpenAI built-in image_gen, v1.2 landscape atlas",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/ranch.webp",
+      "role": "scene",
+      "source": "OpenAI built-in image_gen, v1.2 landscape atlas",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/mine.webp",
+      "role": "scene",
+      "source": "OpenAI built-in image_gen, v1.2 landscape atlas",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/scarlet-idle.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/scarlet-ready.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/scarlet-draw.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/scarlet-shot.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/scarlet-win.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/scarlet-lose.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/scarlet-hat.webp",
+      "role": "prop",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/scarlet-eyes.webp",
+      "role": "portrait",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/violet-idle.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/violet-ready.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/violet-draw.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/violet-shot.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/violet-win.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/violet-lose.webp",
+      "role": "character",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true,
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ]
+    },
+    {
+      "file": "assets/violet-hat.webp",
+      "role": "prop",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/violet-eyes.webp",
+      "role": "portrait",
+      "source": "OpenAI built-in image_gen; new costume with existing user plush mascot identity",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/music/cartoon-frontier.mp3",
+      "role": "music",
+      "source": "Original cartoon suspense composition and synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true,
+      "bitrate": 64000,
+      "channels": 2
+    },
+    {
+      "file": "assets/music/cartoon-mesa.mp3",
+      "role": "music",
+      "source": "Original cartoon suspense composition and synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true,
+      "bitrate": 64000,
+      "channels": 2
+    },
+    {
+      "file": "assets/music/cartoon-moon.mp3",
+      "role": "music",
+      "source": "Original cartoon suspense composition and synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true,
+      "bitrate": 64000,
+      "channels": 2
+    },
+    {
+      "file": "assets/sfx/eyes.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/holster.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/draw.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/shot-a.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/shot-b.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/impact.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/cue.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/fake.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/win.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/lose.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/tie.wav",
+      "role": "sfx",
+      "source": "Original non-musical cartoon Foley / impact synthesis in scripts/compose-cartoon-audio.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/dog-0.webp",
+      "width": 512,
+      "height": 288,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/dog-1.webp",
+      "width": 512,
+      "height": 288,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/dog-2.webp",
+      "width": 512,
+      "height": 288,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/dog-3.webp",
+      "width": 512,
+      "height": 288,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/rabbit-0.webp",
+      "width": 384,
+      "height": 384,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/rabbit-1.webp",
+      "width": 384,
+      "height": 384,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/rabbit-2.webp",
+      "width": 384,
+      "height": 384,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/rabbit-3.webp",
+      "width": 384,
+      "height": 384,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/bird-0.webp",
+      "width": 256,
+      "height": 192,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/bird-1.webp",
+      "width": 256,
+      "height": 192,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/bird-2.webp",
+      "width": 256,
+      "height": 192,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/feather.webp",
+      "width": 128,
+      "height": 192,
+      "role": "wildlife",
+      "source": "OpenAI built-in image_gen wildlife animation atlas; normalized alpha, isolated cells and shared family scale",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/hero-back.webp",
+      "width": 512,
+      "height": 512,
+      "role": "arcade-character",
+      "source": "OpenAI built-in image_gen arcade atlas; isolated connected alpha, normalized scale and pivots; prompt artifacts/arcade-prompt.txt",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/rival-back.webp",
+      "width": 512,
+      "height": 512,
+      "role": "arcade-character",
+      "source": "OpenAI built-in image_gen arcade atlas; isolated connected alpha, normalized scale and pivots; prompt artifacts/arcade-prompt.txt",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/scarlet-back.webp",
+      "width": 512,
+      "height": 512,
+      "role": "arcade-character",
+      "source": "OpenAI built-in image_gen arcade atlas; isolated connected alpha, normalized scale and pivots; prompt artifacts/arcade-prompt.txt",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/violet-back.webp",
+      "width": 512,
+      "height": 512,
+      "role": "arcade-character",
+      "source": "OpenAI built-in image_gen arcade atlas; isolated connected alpha, normalized scale and pivots; prompt artifacts/arcade-prompt.txt",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/bottle-0.webp",
+      "width": 192,
+      "height": 384,
+      "role": "arcade-prop",
+      "source": "OpenAI built-in image_gen arcade atlas; isolated connected alpha, normalized scale and pivots; prompt artifacts/arcade-prompt.txt",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/bottle-1.webp",
+      "width": 192,
+      "height": 384,
+      "role": "arcade-prop",
+      "source": "OpenAI built-in image_gen arcade atlas; isolated connected alpha, normalized scale and pivots; prompt artifacts/arcade-prompt.txt",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/bottle-2.webp",
+      "width": 192,
+      "height": 384,
+      "role": "arcade-prop",
+      "source": "OpenAI built-in image_gen arcade atlas; isolated connected alpha, normalized scale and pivots; prompt artifacts/arcade-prompt.txt",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/whoosh.wav",
+      "role": "sfx",
+      "source": "Project original non-musical procedural sound effect; scripts/compose-arcade-sfx.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/glass.wav",
+      "role": "sfx",
+      "source": "Project original non-musical procedural sound effect; scripts/compose-arcade-sfx.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/dry.wav",
+      "role": "sfx",
+      "source": "Project original non-musical procedural sound effect; scripts/compose-arcade-sfx.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sfx/bottle-toss.wav",
+      "role": "sfx",
+      "source": "Project original non-musical procedural sound effect; scripts/compose-arcade-sfx.mjs",
+      "license": "Project original",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/bullet-front.webp",
+      "width": 192,
+      "height": 192,
+      "role": "arcade-prop",
+      "source": "OpenAI built-in image_gen frontal copper projectile; transparent alpha normalization scripts/prepare-bullet-front.mjs; prompt artifacts/bullet-front-prompt.txt",
+      "license": "AI-generated for this project",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/music/waiting-on-the-hammer.mp3",
+      "role": "music",
+      "source": "User-provided waiting_on_the_hammer.mp3; normalized and transcoded by scripts/prepare-user-media.mjs",
+      "license": "User-provided for this project; original rights retained",
+      "bitrate": 64000,
+      "sampleRate": 32000,
+      "channels": 1,
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/music/sunday-saddlebags.mp3",
+      "role": "music",
+      "source": "User-provided sunday_saddlebags.mp3; normalized and transcoded by scripts/prepare-user-media.mjs",
+      "license": "User-provided for this project; original rights retained",
+      "bitrate": 64000,
+      "sampleRate": 32000,
+      "channels": 1,
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/solo-entry.webp",
+      "width": 1600,
+      "height": 417,
+      "alpha": true,
+      "role": "ui-button",
+      "source": "User-supplied button art; outer background extracted by built-in image_gen; prompts artifacts/button-transparency-prompts.json",
+      "license": "User-provided artwork edited for this project; original rights retained",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/duo-entry.webp",
+      "width": 1600,
+      "height": 359,
+      "alpha": true,
+      "role": "ui-button",
+      "source": "User-supplied button art; outer background extracted by built-in image_gen; prompts artifacts/button-transparency-prompts.json",
+      "license": "User-provided artwork edited for this project; original rights retained",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sheep-idle.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sheep-ready.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sheep-draw.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sheep-shot.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sheep-win.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sheep-lose.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sheep-hat.webp",
+      "role": "prop",
+      "width": 404,
+      "height": 234,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sheep-back.webp",
+      "role": "arcade-character",
+      "width": 512,
+      "height": 512,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/sheep-eyes.webp",
+      "role": "portrait",
+      "width": 512,
+      "height": 385,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/panda-idle.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/panda-ready.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/panda-draw.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/panda-shot.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/panda-win.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/panda-lose.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/panda-hat.webp",
+      "role": "prop",
+      "width": 404,
+      "height": 242,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/panda-back.webp",
+      "role": "arcade-character",
+      "width": 512,
+      "height": 512,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/panda-eyes.webp",
+      "role": "portrait",
+      "width": 512,
+      "height": 500,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/tiger-idle.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/tiger-ready.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/tiger-draw.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/tiger-shot.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/tiger-win.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/tiger-lose.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/tiger-hat.webp",
+      "role": "prop",
+      "width": 404,
+      "height": 250,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/tiger-back.webp",
+      "role": "arcade-character",
+      "width": 512,
+      "height": 512,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/tiger-eyes.webp",
+      "role": "portrait",
+      "width": 512,
+      "height": 501,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/fox-idle.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/fox-ready.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/fox-draw.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/fox-shot.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/fox-win.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/fox-lose.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/fox-hat.webp",
+      "role": "prop",
+      "width": 404,
+      "height": 259,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/fox-back.webp",
+      "role": "arcade-character",
+      "width": 512,
+      "height": 512,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/fox-eyes.webp",
+      "role": "portrait",
+      "width": 512,
+      "height": 450,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/cactus-idle.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/cactus-ready.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/cactus-draw.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/cactus-shot.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/cactus-win.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/cactus-lose.webp",
+      "role": "character",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        215,
+        492
+      ],
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/cactus-hat.webp",
+      "role": "prop",
+      "width": 404,
+      "height": 235,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/cactus-back.webp",
+      "role": "arcade-character",
+      "width": 512,
+      "height": 512,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    },
+    {
+      "file": "assets/cactus-eyes.webp",
+      "role": "portrait",
+      "width": 512,
+      "height": 394,
+      "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
+      "license": "AI-generated for this project, user mascot reference",
+      "technical_checks_passed": true
+    }
+  ]
+}
