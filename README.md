@@ -2,7 +2,7 @@
 
 **作者：无聊的风铃**
 
-[在线试玩](https://skylinefll.github.io/lixiang-western-duel/?v=1.8.1) · [下载离线版](https://github.com/skylinefll/lixiang-western-duel/releases/latest)
+[在线试玩](https://skylinefll.github.io/lixiang-western-duel/?v=1.8.1)
 
 毛绒理想同学的西部冒险，支持触屏、键盘和标准映射手柄。
 
@@ -16,19 +16,7 @@
 
 设置底部常驻作者署名。匿名统计接入 GoatCounter，详见 [统计说明](ANALYTICS.md)；本地、局域网和离线试玩不上报。
 
-## 本地运行
-
-需要支持ES模块和Node内置测试运行器的Node.js，无需安装运行时依赖。
-
-```sh
-npm start
-npm test
-npm run build
-```
-
-打开 http://localhost:4192/ 。构建结果位于dist，包含网页版与单文件离线版；完整目录、独立HTML均按20,000,000字节上限检查。
-
-当前网页版约7.78 MB，单文件约10.42 MB，完整离线发布目录约18.22 MB。
+当前网页版约7.78 MB，直接打开试玩链接即可游玩。
 
 ## 素材说明
 
