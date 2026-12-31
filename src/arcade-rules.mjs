@@ -1,4 +1,4 @@
-import { DODGE_RULESET, dodgeDifficulty, planDodgeWave, acceptDodgeWave, findDodgeRoute, peakDodgeProjectiles } from './dodge-director.mjs?v=1.9.0';
+import { DODGE_RULESET, dodgeDifficulty, planDodgeWave, acceptDodgeWave, findDodgeRoute, peakDodgeProjectiles } from './dodge-director.mjs?v=1.11.1';
 export const ARCADE_MODES = {
   dodge: { name: '子弹时刻', en: 'BULLET BALLET', intro: '左右滑动，躲开迎面飞来的子弹', rule: '3颗勇气星 · 擦弹加分 · 坚持越久越难' },
   marksman: { name: '神枪手', en: 'BOTTLE BONANZA', intro: '点碎飞来的瓶子，保护每一只小动物', rule: '漏瓶扣星 · 打空断连击 · 误打动物立即结束' },

@@ -1,18 +1,21 @@
-import { ARCADE_MODES, DodgeGame, MarksmanGame, arcadeStageName, arcadeClamp } from './arcade-rules.mjs?v=1.9.0';
-import { ArcadeRenderer } from './arcade-renderer.mjs?v=1.9.0';
-import { RelativeSlide, arcadeStick } from './arcade-input.mjs?v=1.9.0';
-import { dodgeDifficulty, DODGE_PATTERNS } from './dodge-director.mjs?v=1.9.0';
+import { ARCADE_MODES, DodgeGame, MarksmanGame, arcadeStageName, arcadeClamp } from './arcade-rules.mjs?v=1.11.1';
+import { ArcadeRenderer } from './arcade-renderer.mjs?v=1.11.1';
+import { RelativeSlide, arcadeStick } from './arcade-input.mjs?v=1.11.1';
+import { dodgeDifficulty, DODGE_PATTERNS } from './dodge-director.mjs?v=1.11.1';
+import { assetURL } from './resources.mjs?v=1.11.1';
+import { avatarById } from './catalog.mjs?v=1.11.1';
 export function arcadeLifeMarkup(life) {
   const outline = 'M24 4 29.8 16 43 17.9 33.5 27.2 35.7 41 24 34.6 12.3 41 14.5 27.2 5 17.9 18.2 16Z';
   return [0, 1, 2].map(i => `<svg class="life-star${i < life ? '' : ' is-empty'}" viewBox="0 0 48 50" aria-hidden="true"><defs><linearGradient id="courage-gold-${i}" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff9d1"/><stop offset=".36" stop-color="#ffe58a"/><stop offset=".65" stop-color="#edb741"/><stop offset="1" stop-color="#bd7626"/></linearGradient></defs><path class="life-star-depth" d="${outline}" transform="translate(0 3)"/><path class="life-star-face" d="${outline}" fill="url(#courage-gold-${i})"/><path class="life-star-light" d="M24 4 24 24 18.2 16ZM5 17.9 24 24 14.5 27.2ZM24 24 24 34.6 12.3 41Z"/><path class="life-star-shade" d="M24 24 43 17.9 33.5 27.2ZM24 24 35.7 41 24 34.6Z"/><path class="life-star-rim" d="${outline}"/><path class="life-star-glint" d="m23 9-4.2 8.8-8.7 1.3"/></svg>`).join('');
 }
 export class ArcadeController {
-  constructor({ images, sound, onHome, onEnd, sensitivity = () => 1.25 }) {
-    this.root = document.querySelector('#arcade'); this.canvas = this.root.querySelector('canvas'); this.renderer = new ArcadeRenderer(this.canvas, images); this.sound = sound; this.onHome = onHome; this.onEnd = onEnd; this.sensitivity = sensitivity;
+  constructor({ images, sound, onHome, onEnd, onBegin = () => {}, onRecords = () => {}, sensitivity = () => 1.25 }) {
+    this.root = document.querySelector('#arcade'); this.canvas = this.root.querySelector('canvas'); this.renderer = new ArcadeRenderer(this.canvas, images); this.sound = sound; this.onHome = onHome; this.onEnd = onEnd; this.onBegin = onBegin; this.sensitivity = sensitivity;
     this.get = id => this.root.querySelector(`#${id}`); this.active = false; this.keys = new Set(); this.slide = new RelativeSlide(); this.padAxis = { x: 0, y: 0 }; this.previousPads = new Map(); this.lastNow = 0; this.noticeUntil = 0; this.endedAt = null;
     this.get('arcade-ready').addEventListener('click', () => this.begin());
     this.get('arcade-retry').addEventListener('click', () => { this.onHome(true); });
     this.get('arcade-result-home').addEventListener('click', () => this.leave());
+    this.get('arcade-result-rank').addEventListener('click', onRecords);
     this.get('arcade-home').addEventListener('click', () => this.pause('leave'));
     this.get('arcade-pause').addEventListener('click', () => this.pause());
     this.get('arcade-resume').addEventListener('click', () => this.resume());
@@ -31,7 +34,7 @@ export class ArcadeController {
     this.get('arcade-intro-title').textContent = kind === 'dodge' ? '这一次，用走位说话。' : '瓶子能打，朋友要保护。';
     this.get('arcade-intro-en').textContent = ARCADE_MODES[kind].en;
     this.get('arcade-intro-copy').textContent = ARCADE_MODES[kind].intro;
-    this.get('arcade-intro-rules').textContent = ARCADE_MODES[kind].rule;
+    this.get('arcade-intro-rules').textContent = ARCADE_MODES[kind].rule + ' · 联网新成绩上榜，昵称与形象公开';
     this.get('arcade-control-guide').textContent = kind === 'dodge' ? '按住画面左右滑动 · 手停就停 · 抬手换位置继续滑' : '直接点击瓶子开枪 · 动物身上有「保护我」标记';
     this.get('arcade-desktop-guide').textContent = kind === 'dodge' ? '点射、扫射、缺口弹墙、快慢双层 · 键盘 A/D 或 ← → · 手柄左摇杆' : '鼠标点击 · 方向键 / 摇杆移动准星，空格 / 手柄A开枪';
     this.get('arcade-bottom-title').textContent = kind === 'dodge' ? '←  按住左右滑动，躲开子弹  →' : '瞄准瓶子 · 保护鸟、兔子和小狗';
@@ -42,7 +45,7 @@ export class ArcadeController {
   }
   stop() { this.active = false; this.clearInput(); if (this.get('arcade-dialog').open) this.get('arcade-dialog').close(); this.root.hidden = true; document.body.classList.remove('arcade-active'); }
   setMotion(value) { this.renderer.motion = value; if (this.game?.kind === 'dodge') this.game.motion = value; }
-  begin() { if (!this.active || !this.game.start()) return; this.get('arcade-intro').hidden = true; this.sound.unlock(); this.sound.wind(true); this.canvas.focus({ preventScroll: true }); this.lastNow = performance.now(); }
+  begin() { if (!this.active || !this.game.start()) return; this.onBegin(this.kind, this.session); this.get('arcade-intro').hidden = true; this.sound.unlock(); this.sound.wind(true); this.canvas.focus({ preventScroll: true }); this.lastNow = performance.now(); }
   clearInput() { this.keys.clear(); this.slide.clear(); this.padAxis = { x: 0, y: 0 }; if (this.game?.kind === 'dodge') this.game.axis = 0; }
   pause(kind = 'pause') {
     if (!this.active) return;
@@ -71,7 +74,8 @@ export class ArcadeController {
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) this.canvas.addEventListener(type, e => this.slide.up(e.pointerId));
     document.addEventListener('keydown', e => {
-      if (!this.active || document.body.classList.contains('portrait-blocked') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (!this.active || document.querySelector('#modal')?.open || document.body.classList.contains('portrait-blocked') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (this.game.phase === 'ended' && e.code === 'Space' && e.target.tagName === 'BUTTON') return;
       if (e.code === 'Escape') { e.preventDefault(); if (this.game.phase === 'paused') this.resume(); else this.pause(); return; }
       if (this.get('arcade-dialog').open) return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) { e.preventDefault(); this.keys.add(e.code); }
@@ -118,12 +122,21 @@ export class ArcadeController {
   }
   showResult() {
     const r = this.game.result; this.sound.wind(false); this.clearInput();
-    this.get('arcade-result-title').textContent = r.reason === 'animal' ? '哎呀，打到小伙伴啦！' : this.kind === 'dodge' ? '这身走位，够牛仔！' : '收枪，看看你的好成绩！';
-    this.get('arcade-result-copy').textContent = r.reason === 'animal' ? '小鸟、兔子和小狗都是朋友。下次看清目标再开枪。' : this.kind === 'dodge' ? '子弹再快，也有下一次漂亮的闪避。' : '三个瓶子飞远了。稳住准星，再试一次！';
+    const dodge = this.kind === 'dodge', newBest = r.score > (this.session.previousBest || 0), protectedAnimal = r.reason === 'animal';
+    this.get('arcade-result-title').textContent = protectedAnimal ? '保护小伙伴！' : !r.score ? '热身完成，再来！' : dodge ? r.score >= 300 ? '闪避高手！' : '这身走位，够牛仔！' : r.score >= 300 ? '小镇神枪手！' : '神枪手，初露锋芒！';
+    this.get('arcade-result-bubble-title').textContent = protectedAnimal ? '看准瓶子，再扣扳机。' : newBest ? '漂亮！刷新个人最高分！' : '好戏未完，下一局见！';
+    this.get('arcade-result-copy').textContent = protectedAnimal ? '鸟、兔子和小狗都是朋友，要好好保护。' : dodge ? '脚步再轻一点，子弹就追不上你。' : '稳住准星，下一只飞瓶等你来挑战。';
+    this.get('arcade-result-en').textContent = ARCADE_MODES[this.kind].en + ' · CHALLENGE COMPLETE';
+    this.get('arcade-result-avatar').src = assetURL(`assets/${this.session.avatar}-${protectedAnimal || !r.score ? 'lose' : 'win'}.webp`);
+    this.get('arcade-result-avatar').alt = `${this.session.name}的结算形象`;
+    this.get('arcade-result-speaker').textContent = `${this.session.name} · ${avatarById(this.session.avatar).title}`;
     this.get('arcade-result-score').textContent = String(r.score); this.get('arcade-result-player').textContent = `${this.session.name} · ${ARCADE_MODES[this.kind].name}`;
+    this.get('arcade-result-stat-label').textContent = dodge ? '生存时间' : '命中率';
+    this.get('arcade-result-stat').innerHTML = `${dodge ? r.seconds.toFixed(1) : r.accuracy}<small>${dodge ? '秒' : '%'}</small>`;
+    this.get('arcade-personal-best').textContent = String(this.session.personalBest ?? Math.max(r.score, this.session.previousBest || 0));
     this.get('arcade-result-metric1').textContent = this.kind === 'dodge' ? `躲过 ${r.dodged} 发` : `击碎 ${r.broken} 瓶`;
-    this.get('arcade-result-metric2').textContent = this.kind === 'dodge' ? `擦弹 ${r.nearMisses} 次` : `命中率 ${r.accuracy}%`;
-    this.get('arcade-result-metric3').textContent = `最高连击 ${r.bestCombo} · ${r.seconds.toFixed(1)} 秒`;
+    this.get('arcade-result-metric2').textContent = this.kind === 'dodge' ? `擦弹 ${r.nearMisses} 次` : `开枪 ${r.shots} 次`;
+    this.get('arcade-result-metric3').textContent = `最高连击 ${r.bestCombo}${dodge ? '' : ` · ${r.seconds.toFixed(1)} 秒`}`;
     this.get('arcade-result').hidden = false; this.get('arcade-retry').focus({ preventScroll: true });
   }
 }

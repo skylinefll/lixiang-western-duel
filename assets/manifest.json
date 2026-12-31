@@ -1289,6 +1289,15 @@
       "source": "OpenAI built-in image_gen; user costume chart and existing cowboy reference; prompts in artifacts/costumes-v180/prompts.json",
       "license": "AI-generated for this project, user mascot reference",
       "technical_checks_passed": true
+    },
+    {
+      "file": "assets/play-qr.svg",
+      "source": "Generated locally with qrcode from the public game play URL",
+      "license": "Original QR encoding of public game URL; generated for this project",
+      "role": "ui-qr",
+      "width": 256,
+      "height": 256,
+      "technical_checks_passed": true
     }
   ]
 }

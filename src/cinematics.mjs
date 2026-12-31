@@ -1,8 +1,8 @@
-import { Renderer } from './renderer.mjs?v=1.9.0';
-import { presentation } from './presentation.mjs?v=1.9.0';
-import { avatarById } from './catalog.mjs?v=1.9.0';
-import { distractionState } from './distractions.mjs?v=1.9.0';
-import { renderWildlife } from './wildlife.mjs?v=1.9.0';
+import { Renderer } from './renderer.mjs?v=1.11.1';
+import { presentation } from './presentation.mjs?v=1.11.1';
+import { avatarById } from './catalog.mjs?v=1.11.1';
+import { distractionState } from './distractions.mjs?v=1.11.1';
+import { renderWildlife } from './wildlife.mjs?v=1.11.1';
 
 const limit = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => 1 - (1 - limit(t, 0, 1)) ** 3;

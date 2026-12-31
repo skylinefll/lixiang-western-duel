@@ -1,10 +1,10 @@
 {
-  "version": "1.9.0",
+  "version": "1.11.1",
   "author": "无聊的风铃",
   "budgetBytes": 20000000,
-  "webRuntimeBytes": 7796053,
-  "standaloneHtmlBytes": 10474004,
-  "completeReleaseBytes": 18282452,
+  "webRuntimeBytes": 7823304,
+  "standaloneHtmlBytes": 10501583,
+  "completeReleaseBytes": 18357468,
   "underBudget": true,
   "files": [
     "index.html",
@@ -16,6 +16,9 @@
     "src/loading.mjs",
     "src/catalog.mjs",
     "src/dodge-director.mjs",
+    "src/online-config.mjs",
+    "src/online.mjs",
+    "src/play-link.mjs",
     "src/players.mjs",
     "src/entry-flow.mjs",
     "src/duel.mjs",
@@ -158,15 +161,19 @@
     "assets/cactus-lose.webp",
     "assets/cactus-hat.webp",
     "assets/cactus-back.webp",
-    "assets/cactus-eyes.webp"
+    "assets/cactus-eyes.webp",
+    "assets/play-qr.svg"
   ],
   "sourceFiles": [
     "server.mjs",
     "package.json",
+    "package-lock.json",
     "release-guide.txt",
     "ANALYTICS.md",
+    "ONLINE-LEADERBOARD.md",
     "README.md",
-    "scripts/build.mjs",
+    "scripts/*.mjs",
+    "supabase/migrations/*.sql",
     "tests/*.test.mjs"
   ]
 }

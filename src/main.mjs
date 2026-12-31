@@ -1,18 +1,19 @@
-import { Duel, SCENES } from './duel.mjs?v=1.9.0';
-import { CinematicRenderer } from './cinematics.mjs?v=1.9.0';
-import { AudioSystem, DEFAULT_MUSIC_VOLUME, musicVolumeFromSave } from './audio-system.mjs?v=1.9.0';
-import { assetURL } from './resources.mjs?v=1.9.0';
-import { presentation, REVEAL_DELAY } from './presentation.mjs?v=1.9.0';
-import { AVATARS, FRAME_NAMES, avatarById, validAvatar, SceneShuffle, cleanName, escapeHTML, recordBest } from './catalog.mjs?v=1.9.0';
-import { Analytics } from './analytics.mjs?v=1.9.0';
-import { createAudioRound, roundAudioEvents } from './audio-cues.mjs?v=1.9.0';
-import { PlayerRoster } from './players.mjs?v=1.9.0';
-import { WILDLIFE_KEYS, makeDistractionPlan } from './distractions.mjs?v=1.9.0';
-import { ArcadeController } from './arcade-controller.mjs?v=1.9.0';
-import { ARCADE_MODES, recordArcadeBest } from './arcade-rules.mjs?v=1.9.0';
-import { isCurrentArcadeRecord } from './dodge-director.mjs?v=1.9.0';
-import { SOLO_ACTIVITIES, worldEntryRoute, worldPlayersReady } from './entry-flow.mjs?v=1.9.0';
-import { loadAssetQueue, needsLandscape, requestLandscape } from './loading.mjs?v=1.9.0';
+import { Duel, SCENES } from './duel.mjs?v=1.11.1';
+import { CinematicRenderer } from './cinematics.mjs?v=1.11.1';
+import { AudioSystem, DEFAULT_MUSIC_VOLUME, musicVolumeFromSave } from './audio-system.mjs?v=1.11.1';
+import { assetURL } from './resources.mjs?v=1.11.1';
+import { presentation, REVEAL_DELAY } from './presentation.mjs?v=1.11.1';
+import { AVATARS, FRAME_NAMES, avatarById, validAvatar, SceneShuffle, cleanName, escapeHTML, recordBest } from './catalog.mjs?v=1.11.1';
+import { Analytics } from './analytics.mjs?v=1.11.1';
+import { createAudioRound, roundAudioEvents } from './audio-cues.mjs?v=1.11.1';
+import { PlayerRoster } from './players.mjs?v=1.11.1';
+import { WILDLIFE_KEYS, makeDistractionPlan } from './distractions.mjs?v=1.11.1';
+import { ArcadeController } from './arcade-controller.mjs?v=1.11.1';
+import { ARCADE_MODES, recordArcadeBest } from './arcade-rules.mjs?v=1.11.1';
+import { OnlineLeaderboard } from './online.mjs?v=1.11.1';
+import { PLAY_URL } from './play-link.mjs?v=1.11.1';
+import { SOLO_ACTIVITIES, worldEntryRoute, worldPlayersReady } from './entry-flow.mjs?v=1.11.1';
+import { loadAssetQueue, needsLandscape, requestLandscape } from './loading.mjs?v=1.11.1';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -27,7 +28,7 @@ let scene = SCENES.some(v => v.id === saved.scene) ? saved.scene : 'town';
 let mode = saved.mode === 'duo' ? 'duo' : 'solo';
 let activity = ['duel', 'dodge', 'marksman'].includes(saved.activity) ? saved.activity : 'dodge';
 let homePage = 'welcome';
-let boardActivity = activity, boardVersion = 'current', arcade;
+let boardActivity = activity, arcade;
 const playerMode = () => mode;
 const options = { sound: true, motion: !matchMedia('(prefers-reduced-motion: reduce)').matches, difficulty: 'easy', avatars: ['hero', 'rival'], nickname: '牛仔同学', musicVolume: DEFAULT_MUSIC_VOLUME, sfxVolume: .82, analytics: true, ...(saved.options || {}) };
 if (!['easy', 'normal'].includes(options.difficulty)) options.difficulty = 'easy';
@@ -39,9 +40,19 @@ options.swipeSensitivity = Number.isFinite(options.swipeSensitivity) ? Math.max(
 stats.arcadeBoards = Array.isArray(stats.arcadeBoards) ? stats.arcadeBoards.filter(e => ['dodge', 'marksman'].includes(e.mode) && /^p-[a-zA-Z0-9-]{1,96}$/.test(e.playerId) && Number.isFinite(e.score) && e.score > 0) : [];
 stats.leaderboard = Array.isArray(stats.leaderboard) ? stats.leaderboard.filter(e => Number.isFinite(e.time) && e.time >= 80 && e.time <= 3500).map(e => ({ ...e, name: cleanName(e.name), avatar: validAvatar(e.avatar) ? e.avatar : 'hero' })) : [];
 if (!stats.leaderboard.length && Number.isFinite(stats.best) && stats.best >= 80) stats.leaderboard = recordBest([], { time: stats.best, name: options.nickname, avatar: options.avatars[0], difficulty: options.difficulty, scene, date: Date.now() });
-let boardDifficulty = options.difficulty;
-let boardPage = 0, profilePage = 0;
+let boardPage = 0, profilePage = 0, boardRequest = 0;
 const roster = new PlayerRoster(saved.players || {});
+const online = new OnlineLeaderboard({ onChange: event => {
+  if (event.id && arcade?.session?.remoteRun?.id === event.id) $('#arcade-online-status').textContent = event.message;
+  if (event.id && engine?.remoteRun?.id === event.id) $('#duel-online-status').textContent = event.message;
+} });
+window.addEventListener('online', () => { online.flush(); if (modalKind === 'records') renderBoard(); });
+function submitOnline(run, result, target) {
+  const node = $(target); node.textContent = online.configured ? '成绩提交中…' : '全服榜暂未开放，本局已保存在本机';
+  const isCurrent = () => (target === '#arcade-online-status' ? arcade?.session?.remoteRun : engine?.remoteRun) === run;
+  online.finish(run, result).then(() => { if (isCurrent() && !run?.id) node.textContent = online.message; })
+    .catch(() => { if (isCurrent()) node.textContent = '成绩保留在本机，请稍后查看全服榜'; });
+}
 let profileDraft = null, profileSide = 0, profileEditId = null, profileFormAvatar = 'hero', profileContinuation = null;
 const sceneBag = new SceneShuffle(SCENES.map(s => s.id), { last: stats.shuffle?.last || scene, remaining: stats.shuffle?.remaining || [] });
 let engine = null, screen = 'home', renderer, loaded = false, bootEntered = false, portraitBlocked = false, lastPhase = '', handledResult = null, lastFake = false;
@@ -72,7 +83,7 @@ function persist() {
 }
 function savePending() {
   if (!engine || engine.phase === 'matchEnd') stats.pending = null;
-  else stats.pending = { mode, scene, difficulty: options.difficulty, score: [...engine.score], avatars: [...(engine.avatars || options.avatars)], playerIds: [...engine.playerIds], afterRound: engine.phase === 'roundEnd' || !!engine.pendingAdvance, round: Math.max(0, engine.round - (['ready', 'waiting', 'signal'].includes(engine.phase) ? 1 : 0)) };
+  else stats.pending = { mode, scene, difficulty: options.difficulty, score: [...engine.score], avatars: [...(engine.avatars || options.avatars)], playerIds: [...engine.playerIds], afterRound: engine.phase === 'roundEnd' || !!engine.pendingAdvance, onlineTicket: engine.remoteRun?.id || null, round: Math.max(0, engine.round - (['ready', 'waiting', 'signal'].includes(engine.phase) ? 1 : 0)) };
   persist();
 }
 function updateSoundUI() {
@@ -93,7 +104,7 @@ function updateHome() {
   $('#player-name-display').textContent = roster.current ? `${roster.current.name} · 管理名字与形象` : '创建名字，开启你的西部冒险';
   $('#solo-player-name').textContent = roster.current?.name || '选择角色';
   $('#solo-avatar').src = assetURL(`assets/${roster.current?.avatar || 'hero'}-idle.webp`);
-  $('#best-home').textContent = roster.players.length ? `${roster.players.length} 位小镇居民 · 战绩保存在本机` : '准备好你的第一场冒险';
+  $('#best-home').textContent = roster.players.length ? `${roster.players.length} 位小镇居民 · 联网新成绩参与全服榜` : '准备好你的第一场冒险';
   $$('[data-entry], [data-solo-mode]').forEach(b => b.disabled = !loaded || !bootEntered || portraitBlocked);
 }
 function showSoloMenu() {
@@ -123,7 +134,7 @@ function launchArcade() {
   syncPlayers(); const p = roster.current, nextScene = sceneBag.next(), challengeScene = SCENES.find(s => s.id === nextScene) || SCENES[0];
   $('#home').hidden = true; $('#game').hidden = true; screen = 'arcade'; engine = null;
   sound.unlock(); sound.play('click'); sound.setContext('arcade', challengeScene.id); sound.wind(true);
-  arcade.start(activity, { playerId: p.id, name: p.name, avatar: p.avatar, avatarURL: assetURL(`assets/${p.avatar}-idle.webp`), scene: challengeScene.id, sceneName: challengeScene.name });
+  arcade.start(activity, { playerId: p.id, name: p.name, avatar: p.avatar, previousBest: p.challenges[activity].bestScore, avatarURL: assetURL(`assets/${p.avatar}-idle.webp`), scene: challengeScene.id, sceneName: challengeScene.name });
   analytics.event('challenge-start', activity); analytics.event('scene', challengeScene.id); persist(); scheduleFrame();
 }
 function updateScore() {
@@ -159,6 +170,9 @@ function startMatch({ resume = true } = {}) {
   if (p) scene = p.scene; else scene = sceneBag.next();
   engine = new Duel({ mode, scene, difficulty: options.difficulty });
   engine.playerIds = roster.getIds(mode);
+  engine.remoteRun = p?.onlineTicket ? online.begin('duel', engine.playerIds.map(id => roster.get(id)), p.onlineTicket) : null;
+  engine.cloudEligible = !p || !!p.onlineTicket || p.round === 0 && p.score.every(n => n === 0) && !p.afterRound;
+  $('#duel-online-status').textContent = '';
   const rivals = AVATARS.filter(a => a.id !== options.avatars[0]);
   engine.avatars = p?.avatars?.length === 2 ? p.avatars.map(a => validAvatar(a) ? a : 'hero') : [options.avatars[0], mode === 'duo' ? options.avatars[1] : rivals[Math.floor(Math.random() * rivals.length)].id];
   if (p) { engine.score = [...p.score]; engine.round = p.round; engine.pendingAdvance = !!p.afterRound; }
@@ -173,6 +187,10 @@ function beginRound({ preserveScene = false } = {}) {
   if (paused || resumeUntil || !engine || !['idle', 'roundEnd'].includes(engine.phase)) return;
   if (!preserveScene && (engine.phase === 'roundEnd' || engine.pendingAdvance)) { scene = sceneBag.next(); engine.scene = scene; engine.pendingAdvance = false; setupArena(); }
   if (!engine.start(performance.now())) return;
+  if (!engine.remoteRun && engine.cloudEligible) {
+    engine.remoteRun = online.begin('duel', engine.playerIds.map(id => roster.get(id)));
+    const activeEngine = engine; engine.remoteRun.promise.then(() => { if (engine === activeEngine) savePending(); });
+  }
   engine.distractions = makeDistractionPlan(engine.round);
   sound.unlock(); sound.setScene(scene); sound.wind(true); sound.play('ready');
   if (!preserveScene) { analytics.event('round-start', mode); analytics.event('scene', scene); }
@@ -211,6 +229,7 @@ function recordRound() {
   }
   if (r.matchOver) {
     roster.recordMatch(mode, engine.playerIds, r.winner, engine.score);
+    submitOnline(engine.remoteRun, { winner: r.winner, score: [...engine.score] }, '#duel-online-status');
     stats.matches++;
     if (mode === 'solo' && r.winner === 0) stats.wins++;
     stats.pending = null;
@@ -226,13 +245,22 @@ function showResult() {
   resultReveal = true; sound.wind(false); updateScore();
   const title = r.winner < 0 ? '这一枪，不分上下' : r.matchOver ? duo ? `${n[r.winner]}获胜！` : won ? '你就是小镇快枪手！' : '对手略胜一筹' : r.reason === 'early' ? '哎呀，抢跑啦！' : duo ? `${n[r.winner]}更快！` : won ? '漂亮的一枪！' : '再快一点点！';
   $('#result-title').textContent = title;
+  const featuredPlayer = r.winner < 0 ? 0 : r.winner;
+  $('#result-kicker').textContent = `${sceneData().name} · ${r.matchOver ? '全场结算' : `第 ${engine.round} 回合`}`;
+  $('#result-bubble-title').textContent = r.winner < 0 ? '两位牛仔，旗鼓相当。' : r.reason === 'early' ? '耐心，也是好枪法。' : '稳稳等到信号，果断出手！';
+  $('#result-avatar').src = assetURL(`assets/${engine.avatars[featuredPlayer]}-${r.winner < 0 ? 'idle' : 'win'}.webp`);
+  $('#result-avatar').alt = `${n[featuredPlayer]}的结算形象`;
+  $('#result-avatar-secondary').src = assetURL(`assets/${engine.avatars[1 - featuredPlayer]}-${r.winner < 0 ? 'idle' : 'lose'}.webp`);
+  $('#result-avatar-secondary').alt = `${n[1 - featuredPlayer]}的结算形象`;
+  $('#result-avatar').closest('figure').classList.toggle('is-draw', r.winner < 0);
+  $('#result-speaker').textContent = r.winner < 0 ? `${n[0]} × ${n[1]}` : `${n[featuredPlayer]} · ${r.matchOver ? '本场胜者' : '本回合胜者'}`;
   $('#result-ribbon').textContent = r.matchOver ? 'THE DUEL IS SETTLED' : r.winner < 0 ? 'A PERFECT DRAW' : r.reason === 'early' ? 'PATIENCE IS A SUPERPOWER' : 'QUICK HANDS, BRAVE HEART';
   $('#result-description').textContent = r.reason === 'early' ? `${duo ? n[r.offender] : r.offender === 0 ? '你' : '警长'}提前出枪，本回合对方得一颗星。` : r.reason === 'timeout' ? '两位牛仔都太沉得住气啦，这回合重新比过。' : r.winner < 0 ? '出枪相差不超过 20 毫秒，本回合双方不得分。' : won && !duo ? '稳稳等到信号，再果断出手。好样的！' : '深呼吸，稳住手指，下一枪还有机会。';
   $('#result-left-name').textContent = n[0]; $('#result-right-name').textContent = n[1];
   for (const p of [0, 1]) { const t = r.times[p]; $(`#result-${p ? 'right' : 'left'}-time`).innerHTML = r.reason === 'early' && r.offender === p ? '抢跑' : t === null ? '—' : `${Math.round(t)}<small>ms</small>`; }
   $('#result-score').textContent = `${engine.score[0]}  :  ${engine.score[1]}`;
-  $('#next-round').innerHTML = `${r.matchOver ? '随机新场景，再来一场' : '换个场景，下一回合'} <svg><use href="#i-arrow"/></svg>`;
-  $('#result-footnote').textContent = r.matchOver ? won && !duo ? '警长星已收入本机战绩' : '胜负常有，勇气一直都在' : '先获得两颗警长星的一方获胜';
+  $('#next-round').innerHTML = `${r.matchOver ? '再来一场' : '下一回合'} <svg><use href="#i-arrow"/></svg>`;
+  $('#result-footnote').textContent = r.matchOver ? won && !duo ? '警长星已收入本机战绩' : '本场已结束 · 先赢两回合获胜' : '先获得两颗警长星的一方获胜';
   $('#round-result').hidden = false;
   $('#next-round').focus({ preventScroll: true });
 }
@@ -267,13 +295,6 @@ function pageControls(kind, page, count) {
   const pages = Math.max(1, Math.ceil(count / 2));
   return `<nav class="list-pages" aria-label="${kind === 'players' ? '玩家' : '排行榜'}翻页"><button data-page-kind="${kind}" data-page-step="-1" ${page === 0 ? 'disabled' : ''} aria-label="上一页">← 上一页</button><span aria-live="polite">${page + 1} / ${pages}</span><button data-page-kind="${kind}" data-page-step="1" ${page >= pages - 1 ? 'disabled' : ''} aria-label="下一页">下一页 →</button></nav>`;
 }
-function paginateBoard() {
-  const rows = [...$('#board-rows').querySelectorAll('.board-row')];
-  boardPage = Math.min(boardPage, Math.max(0, Math.ceil(rows.length / 2) - 1));
-  rows.forEach((row, i) => row.hidden = Math.floor(i / 2) !== boardPage);
-  $('#board-pages')?.remove();
-  if (rows.length > 2) $('#board-rows').insertAdjacentHTML('afterend', `<div id="board-pages">${pageControls('board', boardPage, rows.length)}</div>`);
-}
 function arrangePlayerPicker() {
   const content = $('#modal-content'), picker = document.createElement('div');
   picker.className = 'player-picker';
@@ -301,33 +322,33 @@ function arrangeSettings() {
   }
   content.insertAdjacentHTML('beforeend', '<p class="settings-author">作者：无聊的风铃</p>');
 }
-function renderBoard() {
+function globalBoardRow(p) {
+  const duelBoard = boardActivity === 'duel';
+  return `<div class="board-row"><span class="board-place ${p.rank <= 3 ? 'top' : ''}">${String(p.rank).padStart(2, '0')}</span><img class="board-avatar" src="${assetURL(`assets/${avatarById(p.avatar).id}-idle.webp`)}" alt="角色形象"><span class="board-person"><strong>${escapeHTML(p.name)}</strong><small>${duelBoard ? `${p.losses} 负 · 胜率 ${p.win_rate}%` : `${Number(p.seconds).toFixed(1)} 秒 · ${boardActivity === 'dodge' ? `连击 ${p.best_combo}` : `命中率 ${p.accuracy}%`}`}</small></span><span class="board-time">${duelBoard ? p.wins : p.score}<small>${duelBoard ? '胜' : '分'}</small></span></div>`;
+}
+async function renderBoard() {
+  const request = ++boardRequest, selectedMode = boardActivity;
   $$('[data-board-activity]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.boardActivity === boardActivity)));
-  $('#board-difficulties').hidden = boardActivity !== 'duel' || boardVersion !== 'legacy';
-  $('#board-versions').hidden = boardActivity === 'marksman';
-  $$('[data-board-version]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.boardVersion === boardVersion)); b.textContent = boardActivity === 'duel' ? b.dataset.boardVersion === 'current' ? '双人战绩' : '旧单人纪录' : b.dataset.boardVersion === 'current' ? '极限弹幕' : '旧版纪录'; });
-  if (boardActivity === 'duel' && boardVersion === 'current') {
-    const players = roster.players.filter(p => p.duelMatches > 0).sort((a, b) => b.duelWins - a.duelWins || a.duelLosses - b.duelLosses).slice(0, 12);
-    $('#board-rows').innerHTML = players.length ? players.map((p, i) => `<div class="board-row"><span class="board-place ${i < 3 ? 'top' : ''}">${String(i + 1).padStart(2, '0')}</span><img class="board-avatar" src="${assetURL(`assets/${p.avatar}-idle.webp`)}" alt="角色形象"><span class="board-person"><strong>${escapeHTML(p.name)}</strong><small>${p.duelMatches} 场 · ${p.duelLosses} 负</small></span><span class="board-time">${p.duelWins}<small>胜</small></span></div>`).join('') : '<div class="board-empty">还没有双人战绩。<br>叫上朋友，来一场西部对决。</div>';
-    $('#board-summary').innerHTML = `<span><strong>${Math.floor(roster.players.reduce((sum, p) => sum + p.duelMatches, 0) / 2)}</strong>场双人对决</span><span><strong>${players.length}</strong>位参战角色</span>`;
-    $('#board-note').textContent = '按获胜场数排行，同胜场时负场少的在前。战绩跟随角色，改名保留；过去的单人反应纪录可切换查看。'; paginateBoard(); return;
+  $('#board-rows').innerHTML = '<div class="board-empty" role="status">正在连接全服榜…</div>';
+  $('#board-pages').innerHTML = ''; $('#board-summary').textContent = '';
+  const player = boardActivity === 'duel' ? roster.get(roster.duoIds[0]) || roster.current : roster.current;
+  $('#board-self').textContent = player ? `${player.name} · 尚未上榜` : '选择角色后可查看我的排名';
+  $('#board-note').textContent = '昵称、形象与成绩会公开展示；游客身份保存在本机，换设备暂不互通。';
+  try {
+    await online.flush();
+    const data = await online.board(selectedMode, boardPage, player);
+    if (request !== boardRequest || modalKind !== 'records' || !$('#board-rows')) return;
+    boardPage = data.page;
+    $('#board-rows').innerHTML = data.rows.length ? data.rows.map(globalBoardRow).join('') : '<div class="board-empty">全服榜等你留下第一笔！<br>联网完成新对局即可上榜。</div>';
+    $('#board-pages').innerHTML = data.pages > 1 ? pageControls('board', data.page, data.pages * 2) : '';
+    $('#board-summary').textContent = `${data.total} 位上榜角色 · 展示前 100 名`;
+    $('#board-self').textContent = data.self ? `我的排名：第 ${data.self.rank} 名 · ${data.self.name} · ${selectedMode === 'duel' ? `${data.self.wins} 胜 ${data.self.losses} 负` : `${data.self.score} 分`}` : player ? `${player.name} · 尚未上榜` : '选择角色后可查看我的排名';
+    $('#board-note').textContent = selectedMode === 'duel' ? '同屏休闲胜负榜 · 胜场优先、负场少优先；同组合每天最多计 20 场。' : `每角色保留最高分；同分按${selectedMode === 'marksman' ? '命中率、' : ''}生存时间排序。仅统计联网新对局。`;
+  } catch (error) {
+    if (request !== boardRequest || modalKind !== 'records' || !$('#board-rows')) return;
+    $('#board-rows').innerHTML = `<div class="board-empty" role="status">${online.configured ? '全服榜暂时连接不上' : '全服榜暂未开放'}<br>本机战绩照常保存，可以继续玩。</div>`;
+    $('#board-summary').textContent = online.pending.length ? `${online.pending.length} 场成绩等待上传` : '联网后可点刷新重试';
   }
-  if (boardActivity !== 'duel') {
-    const legacy = boardActivity === 'dodge' && boardVersion === 'legacy';
-    const plays = roster.players.reduce((sum, p) => sum + (legacy ? p.challenges.dodge.legacy.plays : p.challenges[boardActivity].plays), 0);
-    let entries = stats.arcadeBoards.filter(e => e.mode === boardActivity && (legacy ? !isCurrentArcadeRecord(e, boardActivity) : isCurrentArcadeRecord(e, boardActivity)));
-    if (legacy) entries = [...new Map(entries.sort((a, b) => b.score - a.score || b.seconds - a.seconds).map(e => [e.playerId, e]).reverse()).values()];
-    $('#board-summary').innerHTML = `<span><strong>${plays}</strong>场挑战</span><span><strong>${entries.length}</strong>位上榜玩家</span>`;
-    const list = entries.sort((a, b) => b.score - a.score || b.seconds - a.seconds).slice(0, 12);
-    $('#board-rows').innerHTML = list.length ? list.map((e, i) => `<div class="board-row"><span class="board-place ${i < 3 ? 'top' : ''}">${String(i + 1).padStart(2, '0')}</span><img class="board-avatar" src="${assetURL(`assets/${avatarById(e.avatar).id}-idle.webp`)}" alt="玩家形象"><span class="board-person"><strong>${escapeHTML(roster.get(e.playerId)?.name || e.name)}</strong><small>${Number(e.seconds).toFixed(1)} 秒 · ${boardActivity === 'dodge' ? `最高连击 ${e.bestCombo}` : `命中率 ${e.accuracy}%`}</small></span><span class="board-time">${e.score}<small>分</small></span></div>`).join('') : '<div class="board-empty">这个玩法还没有纪录。<br>开始一次挑战，留下你的名字。</div>';
-    $('#board-note').textContent = boardActivity === 'dodge' ? '极限弹幕独立排行，之前各版本成绩保留在旧版纪录。历史列表展示每位角色的最高历史分，同分按生存时间排序。' : '每位玩家保留该玩法最高分，同分按生存时间排序。改名保留战绩，三个玩法分别排行。'; paginateBoard(); return;
-  }
-  $('#board-note').textContent = '每位玩家每档难度保留最快有效出枪，旧版未绑定成绩标记为旧纪录。仅收录80ms以上成绩，保存在当前设备和浏览器。';
-  $('#board-summary').innerHTML = `<span><strong>${stats.matches}</strong>场对决</span><span><strong>${stats.wins}</strong>场单人胜利</span>`;
-  const list = stats.leaderboard.filter(e => e.difficulty === boardDifficulty).sort((a, b) => a.time - b.time || a.date - b.date).slice(0, 12);
-  $('#board-rows').innerHTML = list.length ? list.map((e, i) => `<div class="board-row"><span class="board-place ${i < 3 ? 'top' : ''}">${String(i + 1).padStart(2, '0')}</span><img class="board-avatar" src="${assetURL(`assets/${avatarById(e.avatar).id}-idle.webp`)}" alt="${avatarById(e.avatar).name}"><span class="board-person"><strong>${escapeHTML(roster.get(e.playerId)?.name || e.name)}</strong><small>${e.playerId ? '' : '旧纪录 · '}${avatarById(e.avatar).name} · ${SCENES.find(s => s.id === e.scene)?.name || '西部小镇'}</small></span><span class="board-time">${Math.round(e.time)}<small>ms</small></span></div>`).join('') : '<div class="board-empty">这里还没有快枪纪录。<br>完成一次有效的单人出枪，留下你的名字。</div>';
-  $$('[data-board-difficulty]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.boardDifficulty === boardDifficulty)));
-  paginateBoard();
 }
 function openPlayers(continuation = null) {
   profilePage = 0;
@@ -345,7 +366,7 @@ function renderPlayers(draftName = '') {
   const duo = playerMode() === 'duo', selectedId = duo ? profileDraft.duoIds[profileSide] : profileDraft.soloId;
   const ready = worldPlayersReady(playerMode(), roster, profileDraft);
   const edit = roster.get(profileEditId);
-  $('#modal-content').innerHTML = `<h2>${duo ? '今天，谁和谁决斗？' : '牛仔，报上你的名字'}</h2><p class="player-intro">${duo ? '左右各选一位玩家。每个人都有自己的名字、形象和战绩。' : '创建自己的玩家档案，以后点名字就能继续。'}<br><small>保存在当前设备，无需注册。</small></p>
+  $('#modal-content').innerHTML = `<h2>${duo ? '今天，谁和谁决斗？' : '牛仔，报上你的名字'}</h2><p class="player-intro">${duo ? '左右各选一位玩家。每个人都有自己的名字、形象和战绩。' : '创建自己的玩家档案，以后点名字就能继续。'}<br><small>角色保存在本机；联网新成绩参与全服榜，昵称与形象公开。</small></p>
   ${duo ? `<div class="duel-player-slots">${[0, 1].map(side => { const p = roster.get(profileDraft.duoIds[side]); return `<button class="duel-player-slot" data-profile-side="${side}" aria-pressed="${profileSide === side}"><span>${side ? '右边 · L 键' : '左边 · A 键'}</span><strong>${escapeHTML(p?.name || '点击选择玩家')}</strong><small>${p ? avatarById(p.avatar).name : '也可以在下面创建'}</small></button>`; }).join('')}<span class="duel-slot-vs">VS</span></div>` : ''}
   <div class="player-section-heading"><strong>${duo ? `正在选择${profileSide ? '右边' : '左边'}玩家` : '选择已有玩家'}</strong><span>${roster.players.length} / 20 位</span></div>
   <div class="player-list">${roster.players.length ? roster.players.map(p => { const unavailable = duo && profileDraft.duoIds[1 - profileSide] === p.id; return `<button class="player-card" data-profile-id="${p.id}" aria-pressed="${p.id === selectedId}" ${unavailable ? 'disabled' : ''}><img src="${assetURL(`assets/${p.avatar}-idle.webp`)}" alt="${avatarById(p.avatar).name}"><span><strong>${escapeHTML(p.name)}</strong><small>${duo ? `对战 ${p.duelWins} 胜 ${p.duelLosses} 负` : `子弹时刻 ${p.challenges.dodge.bestScore} 分 · 神枪手 ${p.challenges.marksman.bestScore} 分`}</small></span><b>${unavailable ? '对方已选' : p.id === selectedId ? '已选择 ✓' : '选择'}</b></button>`; }).join('') : '<div class="players-empty">第一位小镇居民，会叫什么名字？<br>在下面创建你的玩家。</div>'}</div>
@@ -393,6 +414,7 @@ $('#modal').addEventListener('submit', e => {
       else profileDraft.soloId = p.id;
     }
     profileEditId = null; persist(); updateHome(); sound.play('click');
+    online.syncProfiles([p]).catch(() => {});
     if (profileContinuation && worldPlayersReady(playerMode(), roster, profileDraft)) completePlayerSelection();
     else { renderPlayers(); if (profileContinuation && playerMode() === 'duo') $('#player-name-input').focus(); }
   } catch (error) { $('#player-form-error').textContent = error.message; $('#player-name-input').focus(); }
@@ -415,9 +437,12 @@ function showModal(kind) {
     content.innerHTML = `<h2>牛仔的小设置</h2><label class="settings-row"><span>游戏声音<small>背景音乐、风声与玩具枪音效</small></span><input id="setting-sound" class="toggle" type="checkbox" ${options.sound ? 'checked' : ''}></label><label class="settings-row"><span>背景音乐 <output id="music-value">${Math.round(options.musicVolume * 100)}%</output><small>菜单轻松配乐 · 双人紧张对峙 · 开火时自动压低</small></span><input id="setting-music" aria-label="背景音乐音量" class="setting-slider" type="range" min="0" max="100" value="${Math.round(options.musicVolume * 100)}"></label><label class="settings-row"><span>游戏音效 <output id="sfx-value">${Math.round(options.sfxVolume * 100)}%</output><small>准备、拔枪、开火与胜负反馈</small></span><input id="setting-sfx" aria-label="游戏音效音量" class="setting-slider" type="range" min="0" max="100" value="${Math.round(options.sfxVolume * 100)}"></label><label class="settings-row"><span>镜头与动态效果<small>关闭后减少晃动、漂浮和粒子</small></span><input id="setting-motion" class="toggle" type="checkbox" ${options.motion ? 'checked' : ''}></label><label class="settings-row"><span>匿名游玩统计<small>只统计访问和玩法，不上传名字或成绩</small></span><input id="setting-analytics" class="toggle" type="checkbox" ${options.analytics ? 'checked' : ''}></label><p class="analytics-status" id="analytics-status">${analytics.statusText}</p><p class="gamepad-note">触屏可完成所有操作。手柄建议切到标准蓝牙 / standard 模式；不同车机与手柄的识别情况需要实机确认。</p><button class="primary-button" data-action="close">设置好了</button>`;
     content.querySelector('h2').insertAdjacentHTML('afterend', `<div class="audio-audition"><span class="audio-audition-title">西部配乐 · 轻声陪伴</span><p id="audio-status">${sound.statusText}</p><div><button data-audition="sequence">听整段对峙</button><button data-audition="eyes">眼神特写</button><button data-audition="shot">开枪音效</button></div></div>`);
     content.querySelector('.audio-audition').insertAdjacentHTML('afterend', `<label class="settings-row"><span>滑动灵敏度 <output id="swipe-value">${Math.round(options.swipeSensitivity * 100)}%</output><small>子弹时刻的跟手移动距离</small></span><input id="setting-swipe" aria-label="滑动灵敏度" class="setting-slider" type="range" min="65" max="180" step="5" value="${Math.round(options.swipeSensitivity * 100)}"></label>`);
+  } else if (kind === 'share') {
+    $('#modal-eyebrow').textContent = 'SCAN & DRAW';
+    content.innerHTML = `<h2>扫码试玩</h2><p class="share-copy">用另一台设备扫描二维码，和朋友一起加入理想的西部世界。</p><img class="share-large-qr" src="${assetURL('assets/play-qr.svg')}" width="220" height="220" alt="理想的西部世界在线试玩二维码"><a class="share-play-link" href="${PLAY_URL}" target="_blank" rel="noopener noreferrer">打开在线试玩 ↗</a><button class="primary-button" data-action="close">继续游戏</button>`;
   } else if (kind === 'records') {
-    analytics.event('leaderboard-open'); boardDifficulty = options.difficulty; boardActivity = activity; boardVersion = 'current';
-    content.innerHTML = `<div class="board-heading"><h2>本机西部榜</h2><button class="text-button" data-action="profile">选择玩家 ↗</button></div><div class="board-tabs activity-board-tabs"><button data-board-activity="duel">西部对决</button><button data-board-activity="dodge">子弹时刻</button><button data-board-activity="marksman">神枪手</button></div><div class="board-tabs" id="board-difficulties"><button data-board-difficulty="easy" aria-pressed="true">小小牛仔</button><button data-board-difficulty="normal" aria-pressed="false">西部高手</button></div><div class="board-tabs" id="board-versions"><button data-board-version="current">弹幕挑战</button><button data-board-version="legacy">旧版纪录</button></div><div id="board-rows" class="board-table"></div><div class="board-summary" id="board-summary"><span><strong>${stats.matches}</strong>场对决</span><span><strong>${stats.wins}</strong>场单人胜利</span></div><p class="gamepad-note" id="board-note">每位玩家每档难度只保留最快纪录；改名保留原战绩，未绑定档案的成绩标记为旧纪录，按反应时间从快到慢排序。仅收录80ms以上的有效单人出枪，避免把提前猜枪当成绩。成绩保存在当前设备和浏览器。</p><button class="primary-button" data-action="close">我也来上一榜</button>`;
+    analytics.event('leaderboard-open'); boardPage = 0; boardActivity = activity;
+    content.innerHTML = `<div class="board-heading"><h2>全服西部榜</h2><button class="text-button" data-action="refresh-board">刷新 ↻</button><button class="text-button" data-action="profile">选择玩家 ↗</button></div><div class="board-tabs activity-board-tabs"><button data-board-activity="duel">西部对决</button><button data-board-activity="dodge">子弹时刻</button><button data-board-activity="marksman">神枪手</button></div><div id="board-rows" class="board-table" aria-live="polite"></div><div id="board-pages"></div><div class="board-summary" id="board-summary"></div><p id="board-self" class="board-self"></p><p class="gamepad-note" id="board-note"></p><button class="primary-button" data-action="close">我也来上一榜</button>`;
     renderBoard();
   } else {
     content.innerHTML = `<h2>${kind === 'leave' ? '先回小镇歇一会？' : '牛仔，歇一口气。'}</h2><p class="modal-note">当前比分会保留。${['ready', 'waiting', 'signal'].includes(engine?.phase) ? '为保证公平，回来后这一回合会重新等待口令。' : '准备好以后，再继续决斗。'}</p><div class="setting-actions"><button class="primary-button" data-action="resume">继续对决 <svg><use href="#i-arrow"/></svg></button><button class="text-button" data-action="home">保存比分，返回小镇</button></div>`;
@@ -434,6 +459,8 @@ $('#solo-profile').addEventListener('click', () => openPlayers('solo-menu'));
 $('#ready-round').addEventListener('click', beginRound);
 $('#next-round').addEventListener('click', advance);
 $('#result-home').addEventListener('click', home);
+$('#result-rank').addEventListener('click', () => showModal('records'));
+$$('[data-open-play-qr]').forEach(button => button.addEventListener('click', () => showModal('share')));
 $('#back-home').addEventListener('click', () => pauseGame('leave'));
 $('#pause-game').addEventListener('click', () => pauseGame());
 $('#how-open').addEventListener('click', () => showModal('how'));
@@ -457,12 +484,10 @@ $('#modal').addEventListener('click', e => {
   }
   const audition = e.target.closest('[data-audition]')?.dataset.audition;
   if (audition) { if (!options.sound) toast('先打开游戏声音，再点试听'); else if (options.sfxVolume === 0) toast('音效音量为0，调高后可以试听'); else sound.audition(audition); return; }
-  const board = e.target.closest('[data-board-activity]')?.dataset.boardActivity; if (board) { boardPage = 0; boardActivity = board; boardVersion = 'current'; renderBoard(); return; }
-  const version = e.target.closest('[data-board-version]')?.dataset.boardVersion; if (version) { boardPage = 0; boardVersion = version; renderBoard(); return; }
+  const board = e.target.closest('[data-board-activity]')?.dataset.boardActivity; if (board) { boardPage = 0; boardActivity = board; renderBoard(); return; }
   const action = e.target.closest('[data-action]')?.dataset.action;
-  const difficulty = e.target.closest('[data-board-difficulty]')?.dataset.boardDifficulty;
-  if (difficulty) { boardPage = 0; boardDifficulty = difficulty; renderBoard(); }
   if (action === 'profile') { showModal('profile'); return; }
+  if (action === 'refresh-board') { renderBoard(); return; }
   if (handlePlayerAction(e)) return;
   if (action === 'home') home(); else if (action === 'resume') resumeGame(); else if (action === 'close') closeModal();
 });
@@ -499,6 +524,7 @@ document.addEventListener('keydown', e => {
   if (screen === 'home' && !$('#modal').open && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) { e.preventDefault(); moveMenuFocus(['ArrowLeft','ArrowUp'].includes(e.code) ? -1 : 1); return; }
   if (e.code === 'Escape' && screen === 'game' && !$('#modal').open) { e.preventDefault(); pauseGame(); return; }
   if ($('#modal').open || screen !== 'game') return;
+  if (resultReveal && e.code === 'Space' && e.target.tagName === 'BUTTON') return;
   if (['Space', 'KeyA', 'KeyL'].includes(e.code)) {
     // Keep focusable buttons from receiving a second synthetic click for the same key.
     e.preventDefault();
@@ -529,12 +555,13 @@ function pollPads(now) {
   if (!navigator.getGamepads || now - lastPadPoll < 15) return; lastPadPoll = now;
   let pads;
   try { pads = [...navigator.getGamepads()].filter(p => p && p.mapping === 'standard'); } catch { return; }
-  if (screen === 'arcade') { arcade.padAxis = { x: 0, y: 0 }; if (pads[0]) arcade.pollPad(pads[0]); return; }
+  if (screen === 'arcade' && !$('#modal').open) { arcade.padAxis = { x: 0, y: 0 }; if (pads[0]) arcade.pollPad(pads[0]); for (const pad of pads) padPrevious.set(pad.index, pad.buttons.map(b => b.pressed)); return; }
   pads.forEach((pad, index) => {
     const old = padPrevious.get(pad.index) || [];
     const pressed = pad.buttons.map(b => b.pressed), edge = i => pressed[i] && !old[i];
     padPrevious.set(pad.index, pressed);
     if ($('#modal').open) {
+      if (screen === 'arcade') arcade.previousPads.set(pad.index, pressed);
       if (edge(1)) closeModal();
       else if (edge(12) || edge(14) || edge(13) || edge(15)) moveMenuFocus(edge(12) || edge(14) ? -1 : 1);
       else if (edge(0) || edge(9)) { const focused = document.activeElement; if (focused?.tagName === 'BUTTON') focused.click(); }
@@ -659,7 +686,7 @@ async function loadAssets() {
       $('#loading-status').textContent = state.label; $('#loading-count').textContent = `已就绪 ${state.completed} / ${state.total}`;
     } });
     renderer = new CinematicRenderer($('#arena'), images);
-    arcade = new ArcadeController({ images, sound, sensitivity: () => options.swipeSensitivity, onHome: retry => retry ? launchArcade() : home(), onEnd: (kind, result, session) => { roster.recordChallenge(kind, session.playerId, result); stats.arcadeBoards = recordArcadeBest(stats.arcadeBoards, { ...result, ...session, mode: kind, date: Date.now() }); analytics.event('challenge-finish', kind); persist(); } });
+    arcade = new ArcadeController({ images, sound, sensitivity: () => options.swipeSensitivity, onRecords: () => showModal('records'), onBegin: (kind, session) => { session.remoteRun = online.begin(kind, [roster.get(session.playerId)]); $('#arcade-online-status').textContent = ''; }, onHome: retry => retry ? launchArcade() : home(), onEnd: (kind, result, session) => { roster.recordChallenge(kind, session.playerId, result); session.personalBest = roster.get(session.playerId)?.challenges[kind].bestScore || result.score; stats.arcadeBoards = recordArcadeBest(stats.arcadeBoards, { ...result, playerId: session.playerId, name: session.name, avatar: session.avatar, scene: session.scene, mode: kind, date: Date.now() }); analytics.event('challenge-finish', kind); persist(); submitOnline(session.remoteRun, result, '#arcade-online-status'); } });
     loaded = true; $('#loading-title').textContent = '小镇就绪，牛仔出发！'; $('#loading-status').textContent = '场景、形象、配乐和音效已全部准备好';
     $('#loading-screen').setAttribute('aria-busy', 'false'); updateSoundUI(); syncOrientation(); updateHome();
   } catch (e) {

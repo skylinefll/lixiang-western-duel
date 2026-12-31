@@ -1,6 +1,6 @@
-import { Sound } from './audio.mjs?v=1.9.0';
-import { assetURL, cacheMediaURL } from './resources.mjs?v=1.9.0';
-import { MUSIC_TRACKS } from './duel.mjs?v=1.9.0';
+import { Sound } from './audio.mjs?v=1.11.1';
+import { assetURL, cacheMediaURL } from './resources.mjs?v=1.11.1';
+import { MUSIC_TRACKS } from './duel.mjs?v=1.11.1';
 export const SFX_NAMES = ['eyes', 'holster', 'draw', 'shot-a', 'shot-b', 'impact', 'cue', 'fake', 'win', 'lose', 'tie', 'whoosh', 'glass', 'dry', 'bottle-toss'];
 export const DEFAULT_MUSIC_VOLUME = .58;
 export const musicVolumeFromSave = options => Number.isFinite(options?.musicVolume) ? options.musicMixVersion !== 2 && options.musicVolume === .76 ? DEFAULT_MUSIC_VOLUME : Math.max(0, Math.min(1, options.musicVolume)) : DEFAULT_MUSIC_VOLUME;
